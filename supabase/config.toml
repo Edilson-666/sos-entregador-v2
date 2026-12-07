@@ -1,0 +1,22 @@
+# Configuração do Supabase CLI (desenvolvimento local e deploy).
+project_id = "sos-entregador"
+
+[auth]
+site_url = "http://localhost:5173"
+additional_redirect_urls = ["http://localhost:5173/**"]
+
+[auth.email]
+enable_confirmations = true
+otp_length = 6
+
+[auth.email.template.confirmation]
+subject = "Seu código do SOS Entregador"
+content_path = "./supabase/templates/confirmacao.html"
+
+[auth.email.template.recovery]
+subject = "Redefinir senha — SOS Entregador"
+content_path = "./supabase/templates/recuperar-senha.html"
+
+[functions.api]
+# A própria função confere o usuário (e responde ao "preflight" do navegador).
+verify_jwt = false

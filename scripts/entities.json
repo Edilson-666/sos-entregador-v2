@@ -1,0 +1,1468 @@
+{
+  "AdminLog": {
+    "properties": {
+      "admin_id": {
+        "type": "string"
+      },
+      "admin_name": {
+        "type": "string"
+      },
+      "action": {
+        "type": "string"
+      },
+      "target_type": {
+        "type": "string"
+      },
+      "target_id": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "admin_id",
+      "action"
+    ],
+    "rls": {
+      "read": {
+        "user_condition": {
+          "role": "admin"
+        }
+      },
+      "create": {
+        "user_condition": {
+          "role": "admin"
+        }
+      },
+      "update": {
+        "user_condition": {
+          "role": "admin"
+        }
+      },
+      "delete": {
+        "user_condition": {
+          "role": "admin"
+        }
+      }
+    }
+  },
+  "AppSetting": {
+    "properties": {
+      "chave": {
+        "type": "string"
+      },
+      "valor": {
+        "type": "string"
+      },
+      "tipo": {
+        "type": "string",
+        "enum": [
+          "numero",
+          "texto",
+          "booleano",
+          "lista"
+        ],
+        "default": "texto"
+      },
+      "descricao": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "chave",
+      "valor"
+    ],
+    "rls": {
+      "read": {
+        "user_condition": {
+          "role": "admin"
+        }
+      },
+      "create": {
+        "user_condition": {
+          "role": "admin"
+        }
+      },
+      "update": {
+        "user_condition": {
+          "role": "admin"
+        }
+      },
+      "delete": {
+        "user_condition": {
+          "role": "admin"
+        }
+      }
+    }
+  },
+  "Benefit": {
+    "properties": {
+      "title": {
+        "type": "string"
+      },
+      "description": {
+        "type": "string"
+      },
+      "company_name": {
+        "type": "string"
+      },
+      "image_url": {
+        "type": "string"
+      },
+      "link_url": {
+        "type": "string"
+      },
+      "whatsapp_link": {
+        "type": "string"
+      },
+      "address": {
+        "type": "string"
+      },
+      "city": {
+        "type": "string"
+      },
+      "state": {
+        "type": "string"
+      },
+      "map_link": {
+        "type": "string"
+      },
+      "extra_info": {
+        "type": "string"
+      },
+      "area_mode": {
+        "type": "string",
+        "enum": [
+          "brasil",
+          "estados",
+          "municipios"
+        ],
+        "default": "brasil"
+      },
+      "target_states": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "target_cities": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "start_date": {
+        "type": "string",
+        "format": "date"
+      },
+      "end_date": {
+        "type": "string",
+        "format": "date"
+      },
+      "paused": {
+        "type": "boolean",
+        "default": false
+      },
+      "audience_estimate": {
+        "type": "number",
+        "default": 0
+      },
+      "notifications_sent": {
+        "type": "number",
+        "default": 0
+      }
+    },
+    "required": [
+      "title",
+      "start_date",
+      "end_date",
+      "area_mode"
+    ],
+    "rls": {
+      "read": {
+        "$or": [
+          {
+            "user_condition": {
+              "role": "admin"
+            }
+          },
+          {
+            "data.paused": {
+              "$ne": true
+            }
+          }
+        ]
+      },
+      "create": {
+        "user_condition": {
+          "role": "admin"
+        }
+      },
+      "update": {
+        "user_condition": {
+          "role": "admin"
+        }
+      },
+      "delete": {
+        "user_condition": {
+          "role": "admin"
+        }
+      }
+    }
+  },
+  "BenefitClick": {
+    "properties": {
+      "benefit_id": {
+        "type": "string"
+      },
+      "user_id": {
+        "type": "string"
+      },
+      "link_url": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "benefit_id",
+      "user_id"
+    ],
+    "rls": {
+      "read": {
+        "user_condition": {
+          "role": "admin"
+        }
+      },
+      "create": {
+        "$or": [
+          {
+            "data.user_id": "{{user.id}}"
+          },
+          {
+            "user_condition": {
+              "role": "admin"
+            }
+          }
+        ]
+      },
+      "update": {
+        "user_condition": {
+          "role": "admin"
+        }
+      },
+      "delete": {
+        "user_condition": {
+          "role": "admin"
+        }
+      }
+    }
+  },
+  "BenefitView": {
+    "properties": {
+      "benefit_id": {
+        "type": "string"
+      },
+      "user_id": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "benefit_id",
+      "user_id"
+    ],
+    "rls": {
+      "read": {
+        "user_condition": {
+          "role": "admin"
+        }
+      },
+      "create": {
+        "$or": [
+          {
+            "data.user_id": "{{user.id}}"
+          },
+          {
+            "user_condition": {
+              "role": "admin"
+            }
+          }
+        ]
+      },
+      "update": {
+        "user_condition": {
+          "role": "admin"
+        }
+      },
+      "delete": {
+        "user_condition": {
+          "role": "admin"
+        }
+      }
+    }
+  },
+  "EmergencyAlert": {
+    "properties": {
+      "user_id": {
+        "type": "string"
+      },
+      "user_name": {
+        "type": "string"
+      },
+      "user_foto": {
+        "type": "string"
+      },
+      "tipo": {
+        "type": "string",
+        "enum": [
+          "Agressão",
+          "Assalto",
+          "Ameaça",
+          "Perseguição",
+          "Acidente",
+          "Problema no local de entrega",
+          "Emergência médica",
+          "Outro"
+        ]
+      },
+      "latitude": {
+        "type": "number"
+      },
+      "longitude": {
+        "type": "number"
+      },
+      "bairro": {
+        "type": "string"
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "sos_acionado",
+          "procurando",
+          "notificados",
+          "ajuda_caminho",
+          "ajuda_chegou",
+          "resolvida",
+          "cancelada",
+          "oficial"
+        ],
+        "default": "sos_acionado"
+      },
+      "notificados_count": {
+        "type": "number",
+        "default": 0
+      },
+      "aceitaram_count": {
+        "type": "number",
+        "default": 0
+      },
+      "resolved_at": {
+        "type": "string",
+        "format": "date-time"
+      }
+    },
+    "required": [
+      "user_id",
+      "tipo"
+    ],
+    "rls": null
+  },
+  "EmergencyResponder": {
+    "properties": {
+      "emergency_id": {
+        "type": "string"
+      },
+      "user_id": {
+        "type": "string"
+      },
+      "user_name": {
+        "type": "string"
+      },
+      "user_foto": {
+        "type": "string"
+      },
+      "distance": {
+        "type": "number"
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "notificado",
+          "aceitou",
+          "a_caminho",
+          "chegou",
+          "recusou"
+        ],
+        "default": "notificado"
+      },
+      "accepted_at": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "arrived_at": {
+        "type": "string",
+        "format": "date-time"
+      }
+    },
+    "required": [
+      "emergency_id",
+      "user_id"
+    ],
+    "rls": null
+  },
+  "IdentityVerification": {
+    "properties": {
+      "user_id": {
+        "type": "string"
+      },
+      "user_name": {
+        "type": "string"
+      },
+      "nome_verificacao": {
+        "type": "string"
+      },
+      "nome_completo": {
+        "type": "string"
+      },
+      "cep_verificacao": {
+        "type": "string"
+      },
+      "cep": {
+        "type": "string"
+      },
+      "estado": {
+        "type": "string"
+      },
+      "cidade": {
+        "type": "string"
+      },
+      "bairro": {
+        "type": "string"
+      },
+      "rua": {
+        "type": "string"
+      },
+      "numero": {
+        "type": "string"
+      },
+      "complemento": {
+        "type": "string"
+      },
+      "telefone": {
+        "type": "string"
+      },
+      "email": {
+        "type": "string"
+      },
+      "nome_diverge": {
+        "type": "boolean",
+        "default": false
+      },
+      "documento": {
+        "type": "string"
+      },
+      "documento_type": {
+        "type": "string",
+        "enum": [
+          "cnh",
+          "outro"
+        ],
+        "default": "cnh"
+      },
+      "foto_documento": {
+        "type": "string"
+      },
+      "foto_frente": {
+        "type": "string"
+      },
+      "foto_verso": {
+        "type": "string"
+      },
+      "selfie_documento": {
+        "type": "string"
+      },
+      "foto_usuario": {
+        "type": "string"
+      },
+      "video_verificacao": {
+        "type": "string"
+      },
+      "termos_aceitos": {
+        "type": "boolean",
+        "default": false
+      },
+      "termos_data": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "termos_versao": {
+        "type": "string"
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "pendente",
+          "em_analise",
+          "verificado",
+          "reprovado"
+        ],
+        "default": "pendente"
+      },
+      "motivo_reprovacao": {
+        "type": "string"
+      },
+      "data_analise": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "admin_responsavel": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "user_id"
+    ],
+    "rls": {
+      "read": {
+        "$or": [
+          {
+            "data.user_id": "{{user.id}}"
+          },
+          {
+            "user_condition": {
+              "role": "admin"
+            }
+          }
+        ]
+      },
+      "create": {
+        "$or": [
+          {
+            "data.user_id": "{{user.id}}"
+          },
+          {
+            "user_condition": {
+              "role": "admin"
+            }
+          }
+        ]
+      },
+      "update": {
+        "user_condition": {
+          "role": "admin"
+        }
+      },
+      "delete": {
+        "user_condition": {
+          "role": "admin"
+        }
+      }
+    }
+  },
+  "LeaderAction": {
+    "properties": {
+      "leader_id": {
+        "type": "string"
+      },
+      "leader_name": {
+        "type": "string"
+      },
+      "estado": {
+        "type": "string"
+      },
+      "action": {
+        "type": "string"
+      },
+      "alert_id": {
+        "type": "string"
+      },
+      "alert_tipo": {
+        "type": "string"
+      },
+      "regiao": {
+        "type": "string"
+      },
+      "raio_km": {
+        "type": "number"
+      },
+      "destinatarios_estimados": {
+        "type": "number",
+        "default": 0
+      }
+    },
+    "required": [
+      "leader_id",
+      "action"
+    ],
+    "rls": {
+      "read": {
+        "user_condition": {
+          "role": "admin"
+        }
+      },
+      "create": {
+        "user_condition": {
+          "role": "admin"
+        }
+      },
+      "update": {
+        "user_condition": {
+          "role": "admin"
+        }
+      },
+      "delete": {
+        "user_condition": {
+          "role": "admin"
+        }
+      }
+    }
+  },
+  "Message": {
+    "properties": {
+      "emergency_id": {
+        "type": "string"
+      },
+      "sender_id": {
+        "type": "string"
+      },
+      "sender_name": {
+        "type": "string"
+      },
+      "message": {
+        "type": "string"
+      },
+      "is_quick": {
+        "type": "boolean",
+        "default": false
+      }
+    },
+    "required": [
+      "emergency_id",
+      "sender_id",
+      "message"
+    ],
+    "rls": null
+  },
+  "Notification": {
+    "properties": {
+      "user_id": {
+        "type": "string"
+      },
+      "type": {
+        "type": "string",
+        "enum": [
+          "sos_proximo",
+          "aceitou_ajuda",
+          "ajuda_chegou",
+          "ocorrencia_encerrada",
+          "admin",
+          "verificacao",
+          "alerta_regional",
+          "beneficio_novo"
+        ]
+      },
+      "title": {
+        "type": "string"
+      },
+      "body": {
+        "type": "string"
+      },
+      "emergency_id": {
+        "type": "string"
+      },
+      "benefit_id": {
+        "type": "string"
+      },
+      "read": {
+        "type": "boolean",
+        "default": false
+      }
+    },
+    "required": [
+      "user_id",
+      "title"
+    ],
+    "rls": null
+  },
+  "ProximityAlert": {
+    "properties": {
+      "user_id": {
+        "type": "string"
+      },
+      "user_name": {
+        "type": "string"
+      },
+      "user_foto": {
+        "type": "string"
+      },
+      "user_verificado": {
+        "type": "boolean",
+        "default": false
+      },
+      "message": {
+        "type": "string"
+      },
+      "audio_url": {
+        "type": "string"
+      },
+      "has_audio": {
+        "type": "boolean",
+        "default": false
+      },
+      "latitude": {
+        "type": "number"
+      },
+      "longitude": {
+        "type": "number"
+      },
+      "radius_meters": {
+        "type": "number",
+        "default": 500
+      },
+      "estado": {
+        "type": "string"
+      },
+      "cidade": {
+        "type": "string"
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "ativo",
+          "encerrado",
+          "expirado"
+        ],
+        "default": "ativo"
+      },
+      "recipients_count": {
+        "type": "number",
+        "default": 0
+      },
+      "views_count": {
+        "type": "number",
+        "default": 0
+      },
+      "likes_count": {
+        "type": "number",
+        "default": 0
+      },
+      "thanks_count": {
+        "type": "number",
+        "default": 0
+      },
+      "expires_at": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "removed_by_admin": {
+        "type": "boolean",
+        "default": false
+      }
+    },
+    "required": [
+      "user_id",
+      "latitude",
+      "longitude",
+      "radius_meters"
+    ],
+    "rls": {
+      "read": {
+        "user_condition": {
+          "role": "admin"
+        }
+      },
+      "create": {
+        "user_condition": {
+          "role": "admin"
+        }
+      },
+      "update": {
+        "user_condition": {
+          "role": "admin"
+        }
+      },
+      "delete": {
+        "user_condition": {
+          "role": "admin"
+        }
+      }
+    }
+  },
+  "ProximityAlertReaction": {
+    "properties": {
+      "alert_id": {
+        "type": "string"
+      },
+      "user_id": {
+        "type": "string"
+      },
+      "type": {
+        "type": "string",
+        "enum": [
+          "like",
+          "thanks"
+        ]
+      }
+    },
+    "required": [
+      "alert_id",
+      "user_id",
+      "type"
+    ],
+    "rls": {
+      "read": {
+        "user_condition": {
+          "role": "admin"
+        }
+      },
+      "create": {
+        "user_condition": {
+          "role": "admin"
+        }
+      },
+      "update": {
+        "user_condition": {
+          "role": "admin"
+        }
+      },
+      "delete": {
+        "user_condition": {
+          "role": "admin"
+        }
+      }
+    }
+  },
+  "ProximityAlertRecipient": {
+    "properties": {
+      "alert_id": {
+        "type": "string"
+      },
+      "user_id": {
+        "type": "string"
+      },
+      "distance": {
+        "type": "number"
+      },
+      "read": {
+        "type": "boolean",
+        "default": false
+      }
+    },
+    "required": [
+      "alert_id",
+      "user_id"
+    ],
+    "rls": {
+      "read": {
+        "$or": [
+          {
+            "data.user_id": "{{user.id}}"
+          },
+          {
+            "user_condition": {
+              "role": "admin"
+            }
+          }
+        ]
+      },
+      "create": {
+        "user_condition": {
+          "role": "admin"
+        }
+      },
+      "update": {
+        "user_condition": {
+          "role": "admin"
+        }
+      },
+      "delete": {
+        "user_condition": {
+          "role": "admin"
+        }
+      }
+    }
+  },
+  "ProximityAlertView": {
+    "properties": {
+      "alert_id": {
+        "type": "string"
+      },
+      "user_id": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "alert_id",
+      "user_id"
+    ],
+    "rls": {
+      "read": {
+        "user_condition": {
+          "role": "admin"
+        }
+      },
+      "create": {
+        "user_condition": {
+          "role": "admin"
+        }
+      },
+      "update": {
+        "user_condition": {
+          "role": "admin"
+        }
+      },
+      "delete": {
+        "user_condition": {
+          "role": "admin"
+        }
+      }
+    }
+  },
+  "PushDevice": {
+    "properties": {
+      "user_id": {
+        "type": "string"
+      },
+      "endpoint": {
+        "type": "string"
+      },
+      "p256dh": {
+        "type": "string"
+      },
+      "auth_key": {
+        "type": "string"
+      },
+      "platform": {
+        "type": "string",
+        "enum": [
+          "web",
+          "native"
+        ],
+        "default": "web"
+      },
+      "user_agent": {
+        "type": "string"
+      },
+      "active": {
+        "type": "boolean",
+        "default": true
+      },
+      "permission": {
+        "type": "string",
+        "default": "granted"
+      },
+      "last_used": {
+        "type": "string",
+        "format": "date-time"
+      }
+    },
+    "required": [
+      "user_id",
+      "endpoint"
+    ],
+    "rls": {
+      "read": {
+        "$or": [
+          {
+            "data.user_id": "{{user.id}}"
+          },
+          {
+            "user_condition": {
+              "role": "admin"
+            }
+          }
+        ]
+      },
+      "create": {
+        "$or": [
+          {
+            "data.user_id": "{{user.id}}"
+          },
+          {
+            "user_condition": {
+              "role": "admin"
+            }
+          }
+        ]
+      },
+      "update": {
+        "user_condition": {
+          "role": "admin"
+        }
+      },
+      "delete": {
+        "user_condition": {
+          "role": "admin"
+        }
+      }
+    }
+  },
+  "PushLog": {
+    "properties": {
+      "push_type": {
+        "type": "string",
+        "enum": [
+          "sos",
+          "regional",
+          "test",
+          "admin_test",
+          "beneficio"
+        ]
+      },
+      "user_id": {
+        "type": "string"
+      },
+      "device_id": {
+        "type": "string"
+      },
+      "emergency_id": {
+        "type": "string"
+      },
+      "regional_alert_id": {
+        "type": "string"
+      },
+      "title": {
+        "type": "string"
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "enviado",
+          "falha",
+          "sem_dispositivo"
+        ],
+        "default": "enviado"
+      },
+      "channel": {
+        "type": "string",
+        "enum": [
+          "web",
+          "native"
+        ]
+      },
+      "error": {
+        "type": "string"
+      },
+      "delivered": {
+        "type": "boolean",
+        "default": false
+      },
+      "opened": {
+        "type": "boolean",
+        "default": false
+      },
+      "accepted": {
+        "type": "boolean",
+        "default": false
+      },
+      "ignored": {
+        "type": "boolean",
+        "default": false
+      }
+    },
+    "required": [
+      "push_type",
+      "user_id",
+      "status"
+    ],
+    "rls": {
+      "read": {
+        "user_condition": {
+          "role": "admin"
+        }
+      },
+      "create": {
+        "user_condition": {
+          "role": "admin"
+        }
+      },
+      "update": {
+        "user_condition": {
+          "role": "admin"
+        }
+      },
+      "delete": {
+        "user_condition": {
+          "role": "admin"
+        }
+      }
+    }
+  },
+  "Rating": {
+    "properties": {
+      "emergency_id": {
+        "type": "string"
+      },
+      "evaluator_id": {
+        "type": "string"
+      },
+      "evaluated_user_id": {
+        "type": "string"
+      },
+      "rating": {
+        "type": "number",
+        "minimum": 1,
+        "maximum": 5
+      },
+      "comment": {
+        "type": "string"
+      },
+      "tags": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "Foi prestativo",
+            "Chegou rapidamente",
+            "Manteve contato",
+            "Comportamento inadequado"
+          ]
+        }
+      }
+    },
+    "required": [
+      "emergency_id",
+      "evaluator_id",
+      "evaluated_user_id",
+      "rating"
+    ],
+    "rls": null
+  },
+  "RegionalAlert": {
+    "properties": {
+      "leader_id": {
+        "type": "string"
+      },
+      "leader_name": {
+        "type": "string"
+      },
+      "estado": {
+        "type": "string"
+      },
+      "cidade": {
+        "type": "string"
+      },
+      "cep": {
+        "type": "string"
+      },
+      "raio_km": {
+        "type": "number",
+        "default": 10
+      },
+      "center_lat": {
+        "type": "number"
+      },
+      "center_lng": {
+        "type": "number"
+      },
+      "area_mode": {
+        "type": "string",
+        "enum": [
+          "raio",
+          "cidade",
+          "estado",
+          "brasil"
+        ],
+        "default": "estado"
+      },
+      "tipo": {
+        "type": "string",
+        "enum": [
+          "reuniao",
+          "encontro",
+          "evento",
+          "aviso",
+          "seguranca",
+          "comunicado"
+        ]
+      },
+      "titulo": {
+        "type": "string"
+      },
+      "descricao": {
+        "type": "string"
+      },
+      "data_evento": {
+        "type": "string",
+        "format": "date"
+      },
+      "horario": {
+        "type": "string"
+      },
+      "local": {
+        "type": "string"
+      },
+      "destinatarios_estimados": {
+        "type": "number",
+        "default": 0
+      }
+    },
+    "required": [
+      "leader_id",
+      "estado",
+      "tipo",
+      "titulo"
+    ],
+    "rls": null
+  },
+  "Report": {
+    "properties": {
+      "reporter_id": {
+        "type": "string"
+      },
+      "reporter_name": {
+        "type": "string"
+      },
+      "reported_user_id": {
+        "type": "string"
+      },
+      "reported_user_name": {
+        "type": "string"
+      },
+      "emergency_id": {
+        "type": "string"
+      },
+      "category": {
+        "type": "string",
+        "enum": [
+          "Perfil falso",
+          "Abuso",
+          "Ameaça",
+          "Uso indevido do SOS",
+          "Informações falsas",
+          "Comportamento inadequado",
+          "Outro"
+        ]
+      },
+      "description": {
+        "type": "string"
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "aberta",
+          "em_analise",
+          "resolvida",
+          "arquivada"
+        ],
+        "default": "aberta"
+      }
+    },
+    "required": [
+      "reporter_id",
+      "category"
+    ],
+    "rls": {
+      "read": {
+        "$or": [
+          {
+            "data.reporter_id": "{{user.id}}"
+          },
+          {
+            "user_condition": {
+              "role": "admin"
+            }
+          }
+        ]
+      },
+      "create": {
+        "data.reporter_id": "{{user.id}}"
+      },
+      "update": {
+        "user_condition": {
+          "role": "admin"
+        }
+      },
+      "delete": {
+        "user_condition": {
+          "role": "admin"
+        }
+      }
+    }
+  },
+  "Subscription": {
+    "properties": {
+      "user_id": {
+        "type": "string"
+      },
+      "user_name": {
+        "type": "string"
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "ativa",
+          "expirada",
+          "cancelada",
+          "pagamento_pendente",
+          "teste"
+        ],
+        "default": "pagamento_pendente"
+      },
+      "amount": {
+        "type": "number",
+        "default": 50
+      },
+      "start_date": {
+        "type": "string",
+        "format": "date"
+      },
+      "expiration_date": {
+        "type": "string",
+        "format": "date"
+      },
+      "payment_id": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "user_id"
+    ],
+    "rls": null
+  },
+  "User": {
+    "properties": {
+      "nome_completo": {
+        "type": "string"
+      },
+      "nome_preferido": {
+        "type": "string"
+      },
+      "cpf": {
+        "type": "string"
+      },
+      "data_nascimento": {
+        "type": "string",
+        "format": "date"
+      },
+      "telefone": {
+        "type": "string"
+      },
+      "cep": {
+        "type": "string"
+      },
+      "rua": {
+        "type": "string"
+      },
+      "numero": {
+        "type": "string"
+      },
+      "complemento": {
+        "type": "string"
+      },
+      "bairro": {
+        "type": "string"
+      },
+      "cidade": {
+        "type": "string"
+      },
+      "estado": {
+        "type": "string"
+      },
+      "plataforma": {
+        "type": "string",
+        "enum": [
+          "iFood",
+          "Uber",
+          "Rappi",
+          "99",
+          "Loggi",
+          "Outra"
+        ]
+      },
+      "foto": {
+        "type": "string"
+      },
+      "status_verificacao": {
+        "type": "string",
+        "enum": [
+          "pendente",
+          "em_analise",
+          "verificado",
+          "reprovado"
+        ],
+        "default": "pendente"
+      },
+      "motivo_reprovacao": {
+        "type": "string"
+      },
+      "disponibilidade": {
+        "type": "boolean",
+        "default": false
+      },
+      "receber_alertas": {
+        "type": "boolean",
+        "default": true
+      },
+      "receber_alertas_regionais": {
+        "type": "boolean",
+        "default": true
+      },
+      "localizacao_compartilhada": {
+        "type": "string",
+        "enum": [
+          "emergencia",
+          "disponivel",
+          "nunca"
+        ],
+        "default": "emergencia"
+      },
+      "latitude": {
+        "type": "number"
+      },
+      "longitude": {
+        "type": "number"
+      },
+      "localizacao_atualizada": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "vezes_ajudou": {
+        "type": "number",
+        "default": 0
+      },
+      "reputacao": {
+        "type": "number",
+        "default": 5
+      },
+      "bloqueado": {
+        "type": "boolean",
+        "default": false
+      },
+      "suspenso": {
+        "type": "boolean",
+        "default": false
+      },
+      "lider_estado": {
+        "type": "string"
+      },
+      "lider_estados": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "lider_todos_estados": {
+        "type": "boolean",
+        "default": false
+      },
+      "lider_ativo": {
+        "type": "boolean",
+        "default": false
+      },
+      "tema": {
+        "type": "string",
+        "enum": [
+          "claro",
+          "escuro",
+          "auto"
+        ],
+        "default": "escuro"
+      },
+      "receber_alertas_proximidade": {
+        "type": "boolean",
+        "default": true
+      }
+    },
+    "required": [
+      "nome_completo"
+    ],
+    "rls": null
+  }
+}

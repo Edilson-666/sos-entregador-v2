@@ -1,0 +1,29 @@
+name: Baixar imagens do app antigo (rodar 1 vez)
+
+# Copia para public/images as 3 ilustrações que ficavam hospedadas no Base44,
+# para o site não depender mais delas. Actions → este workflow → Run workflow.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  baixar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Baixar
+        run: |
+          mkdir -p public/images
+          B=https://media.base44.com/images/public/6a92d23cb8ce7d30fdafdfdb
+          curl -fsSL -o public/images/login-hero.png "$B/a0d498256_generated_image.png"
+          curl -fsSL -o public/images/home-bg.png "$B/b37876193_generated_image.png"
+          curl -fsSL -o public/images/comunidade.png "$B/13dc7cdfd_generated_image.png"
+      - name: Salvar no repositório
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add public/images
+          git diff --cached --quiet || git commit -m "Adiciona imagens do app em public/images"
+          git push

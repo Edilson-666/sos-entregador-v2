@@ -1,0 +1,85 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Validate Firebase configuration
+        run: |
+          test -f firebase/google-services.json
+          node - <<'NODE'
+          const fs = require('fs');
+          const cap = fs.readFileSync('capacitor.config.ts', 'utf8');
+          const firebase = JSON.parse(fs.readFileSync('firebase/google-services.json', 'utf8'));
+          const match = cap.match(/appId:\s*['\"]([^'\"]+)['\"]/);
+          if (!match) throw new Error('appId não encontrado no capacitor.config.ts');
+          const appId = match[1];
+          const clients = firebase.client || [];
+          const found = clients.some(c => c?.client_info?.android_client_info?.package_name === appId);
+          if (!found) {
+            throw new Error(`Firebase não possui cliente Android para ${appId}`);
+          }
+          console.log(`Firebase OK para ${appId}`);
+          NODE
+
+      - name: Build web app
+        env:
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+          VITE_BASE_PATH: /
+        run: npm run build
+
+      - name: Add Android platform
+        run: npx cap add android
+
+      - name: Install Firebase Android configuration
+        run: cp firebase/google-services.json android/app/google-services.json
+
+      - name: Enable Google Services Gradle plugin
+        working-directory: android
+        run: |
+          sed -i "/classpath 'com.android.tools.build:gradle:/a\        classpath 'com.google.gms:google-services:4.5.0'" build.gradle
+          printf '\napply plugin: "com.google.gms.google-services"\n' >> app/build.gradle
+
+      - name: Sync Capacitor
+        run: npx cap sync android
+
+      - name: Build debug APK
+        working-directory: android
+        run: ./gradlew assembleDebug --stacktrace
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: sos-entregador-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error

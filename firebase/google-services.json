@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "685855907799",
+    "project_id": "sos-e5e9d",
+    "storage_bucket": "sos-e5e9d.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:685855907799:android:b624170e7bae1480837592",
+        "android_client_info": {
+          "package_name": "com.base6a92d23cb8ce7d30fdafdfdb.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDYzO30qWfQF840XmCflVLhZN4kCbDZyXA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:685855907799:android:b325cbc9922bc54d837592",
+        "android_client_info": {
+          "package_name": "com.sosentregador.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDYzO30qWfQF840XmCflVLhZN4kCbDZyXA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

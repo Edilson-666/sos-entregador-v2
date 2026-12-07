@@ -1,0 +1,41 @@
+name: Atualizar backend (Supabase)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'supabase/**'
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verificar segredos
+        run: |
+          for v in SUPABASE_ACCESS_TOKEN SUPABASE_DB_PASSWORD PROJECT_REF; do
+            test -n "${!v}" || { echo "::error::Falta o segredo $v (veja o README)"; exit 1; }
+          done
+
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Conectar ao projeto
+        run: supabase link --project-ref "$PROJECT_REF" --password "$SUPABASE_DB_PASSWORD"
+
+      - name: Atualizar banco de dados
+        run: supabase db push --password "$SUPABASE_DB_PASSWORD"
+
+      - name: Configurar SITE_URL das funções
+        if: ${{ vars.SITE_URL != '' }}
+        run: supabase secrets set --project-ref "$PROJECT_REF" SITE_URL="${{ vars.SITE_URL }}"
+
+      - name: Publicar funções
+        run: supabase functions deploy api --project-ref "$PROJECT_REF" --no-verify-jwt
