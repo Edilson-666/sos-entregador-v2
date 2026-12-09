@@ -15,7 +15,7 @@ No Firebase Console:
    `FIREBASE_GOOGLE_SERVICES_JSON_BASE64`
 6. Gere o Base64 do arquivo `google-services.json` e coloque o resultado nesse secret.
 
-O workflow `.github/workflows/android-apk.yml` injeta esse arquivo automaticamente durante a compilação.
+O arquivo fica em `firebase/google-services.json`; o workflow `.github/workflows/android-apk.yml` o copia para o app Android durante a compilação.
 
 ## 2. Credencial do servidor para enviar FCM
 
@@ -41,6 +41,6 @@ Quando um SOS é enviado, o backend envia diretamente para o token FCM usando pr
 
 ## 4. Build
 
-Depois de configurar o secret do GitHub, abra Actions → Build Android APK → Run workflow.
+Abra Actions → Build Android (APK e Play Store) → Run workflow. Para a Play Store, veja `PLAY_STORE.md`.
 
 O arquivo gerado fica no artefato `sos-entregador-debug-apk`.

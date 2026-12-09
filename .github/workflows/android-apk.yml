@@ -1,15 +1,29 @@
-name: Build Android APK
+name: Build Android (APK e Play Store)
 
+# Gera dois arquivos:
+#   - sos-entregador-debug-apk : APK para instalar direto no celular e testar.
+#   - sos-entregador-play-store: AAB assinado para enviar à Google Play
+#                                (só quando os Secrets da chave existem; veja PLAY_STORE.md).
 on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      version_name:
+        description: 'Versão que aparece na loja (ex.: 1.0.0)'
+        required: false
+        default: '1.0.0'
 
 jobs:
   build-android:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+
+    env:
+      # Cada execução tem um número maior que a anterior: a Play Store exige isso.
+      ANDROID_VERSION_CODE: ${{ github.run_number }}
+      ANDROID_VERSION_NAME: ${{ inputs.version_name || '1.0.0' }}
 
     steps:
       - name: Checkout
@@ -38,19 +52,13 @@ jobs:
 
       - name: Validate Firebase configuration
         run: |
-          test -f firebase/google-services.json
           node - <<'NODE'
           const fs = require('fs');
           const cap = fs.readFileSync('capacitor.config.ts', 'utf8');
           const firebase = JSON.parse(fs.readFileSync('firebase/google-services.json', 'utf8'));
-          const match = cap.match(/appId:\s*['\"]([^'\"]+)['\"]/);
-          if (!match) throw new Error('appId não encontrado no capacitor.config.ts');
-          const appId = match[1];
-          const clients = firebase.client || [];
-          const found = clients.some(c => c?.client_info?.android_client_info?.package_name === appId);
-          if (!found) {
-            throw new Error(`Firebase não possui cliente Android para ${appId}`);
-          }
+          const appId = cap.match(/appId:\s*['"]([^'"]+)['"]/)[1];
+          const found = (firebase.client || []).some(c => c?.client_info?.android_client_info?.package_name === appId);
+          if (!found) throw new Error(`Firebase não possui cliente Android para ${appId}`);
           console.log(`Firebase OK para ${appId}`);
           NODE
 
@@ -59,22 +67,16 @@ jobs:
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
           VITE_BASE_PATH: /
-        run: npm run build
-
-      - name: Add Android platform
-        run: npx cap add android
-
-      - name: Install Firebase Android configuration
-        run: cp firebase/google-services.json android/app/google-services.json
-
-      - name: Enable Google Services Gradle plugin
-        working-directory: android
         run: |
-          sed -i "/classpath 'com.android.tools.build:gradle:/a\        classpath 'com.google.gms:google-services:4.5.0'" build.gradle
-          printf '\napply plugin: "com.google.gms.google-services"\n' >> app/build.gradle
+          if [ -z "$VITE_SUPABASE_URL" ] || [ -z "$VITE_SUPABASE_ANON_KEY" ]; then
+            echo "::warning::Sem VITE_SUPABASE_URL/VITE_SUPABASE_ANON_KEY: o app compila, mas não conecta ao servidor."
+          fi
+          npm run build
 
-      - name: Sync Capacitor
-        run: npx cap sync android
+      - name: Copy web app and Firebase config to Android
+        run: |
+          cp firebase/google-services.json android/app/google-services.json
+          npx cap sync android
 
       - name: Build debug APK
         working-directory: android
@@ -86,3 +88,38 @@ jobs:
           name: sos-entregador-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+
+      - name: Prepare upload key
+        id: keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::warning::Sem o Secret ANDROID_KEYSTORE_BASE64: o AAB da Play Store não foi gerado (veja PLAY_STORE.md)."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+
+      - name: Build Play Store bundle (AAB)
+        if: steps.keystore.outputs.ready == 'true'
+        working-directory: android
+        env:
+          ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/upload.jks
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: ./gradlew bundleRelease --stacktrace
+
+      - name: Upload AAB
+        if: steps.keystore.outputs.ready == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: sos-entregador-play-store
+          path: android/app/build/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
+
+      - name: Remove upload key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/upload.jks"

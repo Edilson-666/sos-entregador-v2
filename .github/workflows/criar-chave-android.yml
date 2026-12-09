@@ -1,0 +1,60 @@
+name: Criar chave de upload da Play Store (rodar 1 vez)
+
+# Gera a chave que assina o app enviado à Google Play.
+# O resultado fica num arquivo para baixar por 1 dia. Siga o PLAY_STORE.md:
+# guarde o arquivo num lugar seguro, copie os valores para os Secrets
+# e apague o artefato no GitHub.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  criar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Recusar em repositório público
+        if: ${{ !github.event.repository.private }}
+        run: |
+          echo "::error::Rode este workflow enquanto o repositório estiver privado: em repositório público, qualquer pessoa pode baixar o arquivo gerado."
+          exit 1
+
+      - name: Gerar chave
+        run: |
+          set -euo pipefail
+          umask 077
+          OUT="$RUNNER_TEMP/chave-play-store"
+          mkdir -p "$OUT"
+          PASS=$(openssl rand -base64 30 | tr -dc 'A-Za-z0-9' | head -c 32)
+          ALIAS=upload
+          keytool -genkeypair -v -storetype PKCS12 -keystore "$OUT/upload.jks" \
+            -alias "$ALIAS" -keyalg RSA -keysize 4096 -validity 10000 \
+            -storepass "$PASS" -keypass "$PASS" \
+            -dname "CN=SOS Entregador, O=SOS Entregador, C=BR" >/dev/null 2>&1
+          base64 -w0 "$OUT/upload.jks" > "$OUT/ANDROID_KEYSTORE_BASE64.txt"
+          printf '%s' "$PASS"  > "$OUT/ANDROID_KEYSTORE_PASSWORD.txt"
+          printf '%s' "$PASS"  > "$OUT/ANDROID_KEY_PASSWORD.txt"
+          printf '%s' "$ALIAS" > "$OUT/ANDROID_KEY_ALIAS.txt"
+          cat > "$OUT/LEIA-ME.txt" <<'TXT'
+          Chave de upload do SOS Entregador para a Google Play.
+
+          1. Guarde esta pasta inteira num lugar seguro (pendrive, Google Drive pessoal).
+          2. No GitHub: Settings -> Secrets and variables -> Actions -> Secrets.
+             Crie 4 Secrets. O nome de cada um é o nome do arquivo .txt, e o valor
+             é o conteúdo do arquivo:
+               ANDROID_KEYSTORE_BASE64
+               ANDROID_KEYSTORE_PASSWORD
+               ANDROID_KEY_ALIAS
+               ANDROID_KEY_PASSWORD
+          3. Apague o artefato no GitHub (Actions -> esta execução -> Artifacts -> lixeira).
+          Nunca mande estes arquivos por WhatsApp, e-mail ou chat.
+          TXT
+
+      - name: Disponibilizar para download (1 dia)
+        uses: actions/upload-artifact@v4
+        with:
+          name: chave-play-store-GUARDE-EM-LOCAL-SEGURO
+          path: ${{ runner.temp }}/chave-play-store
+          retention-days: 1
+          if-no-files-found: error
