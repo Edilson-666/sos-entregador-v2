@@ -5,6 +5,11 @@ import { appUrl } from "@/lib/basePath";
 import { Mail, Lock, Loader2, Shield } from "lucide-react";
 import GoogleIcon from "@/components/GoogleIcon";
 import { safeReturnTo } from "@/lib/authReturnTo";
+import { Capacitor } from "@capacitor/core";
+
+// No aplicativo, o Google bloqueia o login dentro do app (WebView) e o retorno
+// não voltaria para o app: o botão aparece só no site.
+const SHOW_GOOGLE_LOGIN = !Capacitor.isNativePlatform();
 
 const HERO_URL = `${import.meta.env.BASE_URL}images/login-hero.png`;
 
@@ -73,19 +78,23 @@ export default function Login() {
               <p className="text-sm text-muted-foreground mt-1">Entre na sua conta para continuar</p>
             </div>
 
-            <button
-              type="button"
-              onClick={handleGoogle}
-              className="w-full h-12 rounded-xl border border-border bg-background text-sm font-medium flex items-center justify-center gap-2.5 transition hover:bg-muted dark:bg-white/5 dark:border-white/15 dark:hover:bg-white/10"
-            >
-              <GoogleIcon className="w-5 h-5" />
-              Continuar com Google
-            </button>
+            {SHOW_GOOGLE_LOGIN && (
+              <>
+                <button
+                  type="button"
+                  onClick={handleGoogle}
+                  className="w-full h-12 rounded-xl border border-border bg-background text-sm font-medium flex items-center justify-center gap-2.5 transition hover:bg-muted dark:bg-white/5 dark:border-white/15 dark:hover:bg-white/10"
+                >
+                  <GoogleIcon className="w-5 h-5" />
+                  Continuar com Google
+                </button>
 
-            <div className="relative my-5">
-              <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-border dark:border-white/10" /></div>
-              <div className="relative flex justify-center"><span className="bg-card dark:bg-white/[0.04] px-3 text-xs uppercase tracking-wider text-muted-foreground">ou</span></div>
-            </div>
+                <div className="relative my-5">
+                  <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-border dark:border-white/10" /></div>
+                  <div className="relative flex justify-center"><span className="bg-card dark:bg-white/[0.04] px-3 text-xs uppercase tracking-wider text-muted-foreground">ou</span></div>
+                </div>
+              </>
+            )}
 
             {error && (
               <div className="mb-4 p-3 rounded-xl bg-red-500/15 border border-red-500/30 text-sm text-red-500 dark:text-red-300">

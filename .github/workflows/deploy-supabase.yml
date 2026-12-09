@@ -23,19 +23,21 @@ jobs:
             test -n "${!v}" || { echo "::error::Falta o segredo $v (veja o README)"; exit 1; }
           done
 
+      # Versão fixa, igual à do package.json: a "latest" mudou os comandos
+      # sem aviso e quebrou este workflow.
       - uses: supabase/setup-cli@v1
         with:
-          version: latest
+          version: 3.5.0
 
       - name: Conectar ao projeto
-        run: supabase link --project-ref "$PROJECT_REF" --password "$SUPABASE_DB_PASSWORD"
+        run: supabase link --project-ref "$PROJECT_REF" --yes
 
       - name: Atualizar banco de dados
-        run: supabase db push --password "$SUPABASE_DB_PASSWORD"
+        run: supabase db push --remote --password "$SUPABASE_DB_PASSWORD" --yes
 
       - name: Configurar SITE_URL das funções
         if: ${{ vars.SITE_URL != '' }}
-        run: supabase secrets set --project-ref "$PROJECT_REF" SITE_URL="${{ vars.SITE_URL }}"
+        run: supabase secrets set --remote="$PROJECT_REF" SITE_URL="${{ vars.SITE_URL }}" --yes
 
       - name: Publicar funções
-        run: supabase functions deploy api --project-ref "$PROJECT_REF" --no-verify-jwt
+        run: supabase functions deploy api --remote="$PROJECT_REF" --no-verify-jwt --use-api --yes

@@ -110,6 +110,10 @@ Para receber e-mails de novas verificações e SOS, crie uma conta no Resend e, 
 
 Siga o `FCM_SETUP.md`.
 
+### 9. Publicar na Google Play
+
+Siga o `PLAY_STORE.md`.
+
 ---
 
 ## Rodar no computador (desenvolvimento)
@@ -134,7 +138,8 @@ supabase/functions/api/     funções de servidor (SOS, alertas, benefícios, ad
 supabase/functions/_shared/ código compartilhado entre site e servidor
 scripts/entities.json       definição das tabelas
 scripts/generate-schema.mjs gera o SQL do banco a partir de entities.json
-.github/workflows/          publicação automática (site, backend, APK Android)
+android/                    projeto do app Android (Capacitor)
+.github/workflows/          publicação automática (site, backend, app Android)
 ```
 
 ### Adicionar ou mudar um campo numa tabela
