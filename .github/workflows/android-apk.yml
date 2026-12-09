@@ -27,8 +27,11 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+      # As máquinas ubuntu-latest do GitHub já vêm com o Android SDK
+      # instalado (variável ANDROID_HOME). A ação android-actions/setup-android
+      # falhava ao aceitar as licenças do SDK, por isso não é usada.
+      - name: Check Android SDK
+        run: test -d "$ANDROID_HOME" && echo "Android SDK em $ANDROID_HOME"
 
       - name: Install dependencies
         run: npm ci
