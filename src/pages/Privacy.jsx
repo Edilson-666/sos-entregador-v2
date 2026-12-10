@@ -1,7 +1,7 @@
 import React from "react";
 
 // Contato do responsável pelos dados (aparece publicamente nesta página).
-export const PRIVACY_CONTACT_EMAIL = "edilsonmbumba@gmail.com";
+export const PRIVACY_CONTACT_EMAIL = "sos.entregador.brasil@gmail.com";
 // Atualize esta data sempre que mudar o texto da política.
 const LAST_UPDATED = "10/12/2026";
 
