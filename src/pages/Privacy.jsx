@@ -54,11 +54,21 @@ export default function Privacy() {
           "Pelo aplicativo: Configurações → Excluir minha conta. A exclusão é imediata e não pode ser desfeita.",
           <>Por e-mail: envie um pedido para <Email /> a partir do e-mail cadastrado, com o assunto "Excluir minha conta". Respondemos em até 15 dias.</>,
         ]} />
-        Com a exclusão, apagamos seu perfil, documentos, localização, notificações e dispositivos cadastrados. Registros de ocorrências e de ações administrativas podem ser mantidos de forma anônima ou pelo prazo exigido em lei, para segurança e auditoria.
+        <p className="font-medium mt-2">O que apagamos:</p>
+        <List items={[
+          "Seu perfil e seus dados de cadastro (nome, CPF, telefone, endereço, localização e foto).",
+          "Os documentos, a selfie e os demais arquivos que você enviou.",
+          "Suas notificações, os celulares cadastrados para notificações e seu login.",
+        ]} />
+        <p className="font-medium mt-2">O que guardamos, e por quê:</p>
+        <List items={[
+          "O histórico de SOS, alertas, mensagens, avaliações e denúncias de que você participou, sem o seu nome e sem a sua foto. Outros entregadores também fazem parte desses registros, e eles servem para segurança e para investigar abusos.",
+          "Um registro de que a conta foi excluída (nome, e-mail, data e hora), visível só para o administrador, para auditoria e cumprimento da lei.",
+        ]} />
       </Section>
 
       <Section title="7. Por quanto tempo guardamos">
-        Mantemos os dados enquanto sua conta estiver ativa. A localização em tempo real é usada somente durante ocorrências ativas. Depois da exclusão da conta, os dados são apagados, exceto o que a lei obriga a guardar.
+        Mantemos os dados enquanto sua conta estiver ativa. A localização em tempo real é usada somente durante ocorrências ativas. Depois da exclusão da conta, os dados pessoais são apagados na hora. Fica guardado apenas o que está descrito no item 6.
       </Section>
 
       <Section title="8. Segurança">
