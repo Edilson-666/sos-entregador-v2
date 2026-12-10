@@ -36,6 +36,13 @@
             android:taskAffinity=""
             android:theme="@style/AppTheme.NoActionBar" />
 
+        <!-- "Modo Disponível": mantém a localização em dia enquanto o entregador
+             está disponível, com uma notificação fixa. -->
+        <service
+            android:name=".SosLocationService"
+            android:exported="false"
+            android:foregroundServiceType="location" />
+
         <receiver
             android:name=".SosActionReceiver"
             android:exported="false" />
@@ -67,10 +74,14 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
-    <!-- Localização só com o app aberto (enviar SOS e ver alertas próximos). -->
+    <!-- Localização: com o app aberto e, no "modo Disponível", por um serviço com
+         notificação fixa que a própria pessoa liga e desliga. Sem localização em
+         segundo plano (ACCESS_BACKGROUND_LOCATION). -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-feature android:name="android.hardware.location.gps" android:required="false" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
     <!-- Notificações de SOS (Android 13+). -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- Alarme de SOS: vibrar e abrir a tela de alarme por cima da tela bloqueada. -->

@@ -18,6 +18,8 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        // Plugin próprio do "modo Disponível" (precisa ser registrado antes do super).
+        registerPlugin(SosLocationPlugin.class);
         super.onCreate(savedInstanceState);
         askFullScreenPermissionOnce();
     }

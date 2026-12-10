@@ -28,6 +28,7 @@ Dono: Edilson (trabalha pelo celular Android, não é programador; responder em 
 - `sosNearbyDrivers`: na tela inicial devolve só a distância; no SOS exige um SOS recente do próprio usuário e usa a posição do SOS.
 - Conta aprovada já fica "Disponível" (`verificationReview`). Alerta de proximidade: 1 a cada 10 min.
 - Cadastro: CPF validado e maior de 18 anos (`src/lib/validation.js`). Arquivos: máx. 10 MB; `uploads` só imagem/áudio, `documentos` só imagem.
+- **Modo Disponível** (Android): com "Disponível" ligado, `SosLocationService` (serviço em primeiro plano, tipo `location`, notificação fixa) manda a posição a cada ~3 min para `locationUpdate`, usando um código por celular (`location_token`, só o hash no banco; `locationTokenCreate`/`locationTokenRevoke`). O servidor responde `{stop:true}` se a pessoa não estiver disponível/aprovada. App: `src/lib/availabilityMode.js` + `AvailabilityModeManager` (mostra a explicação exigida pela Google antes de ligar). Sem `ACCESS_BACKGROUND_LOCATION`.
 - Admin: `edilsonmbumba@gmail.com`.
 
 ## GitHub Actions (`.github/workflows/`)
