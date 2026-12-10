@@ -52,7 +52,6 @@ Use sempre `${import.meta.env.BASE_URL}images/...`, que funciona no site e no ap
 - Erro `429 Too Many Requests` no build Android é do Maven, não do código: basta rodar de novo.
 
 ## Pendências
-- Confirmar no celular que a tela cheia do alarme abre (permissão do Android 14+).
 - Play Console: URL de privacidade, segurança dos dados, conta de teste para revisores, declaração de tela cheia, 12 testadores por 14 dias.
 
 ## Comandos
