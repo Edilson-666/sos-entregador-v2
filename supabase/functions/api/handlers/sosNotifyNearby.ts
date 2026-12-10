@@ -2,11 +2,13 @@
 import { createClientFromRequest } from '../../_shared/client.ts';
 import { isApproved, notApprovedResponse } from '../../_shared/approval.ts';
 import { sendPush } from '../../_shared/pushSend.ts';
-import { SOS_RADIUS_KM, SOS_RADIUS_TOLERANCE_KM } from '../../_shared/sosRadius.ts';
+import { SOS_RADIUS_KM, SOS_RADIUS_EXTENDED_KM, SOS_RADIUS_TOLERANCE_KM } from '../../_shared/sosRadius.ts';
 
 const GEO_TIMEOUT_MS = 2500;
-// Raio máximo para o alarme: alcance do SOS + folga para o GPS.
-const MAX_KM = SOS_RADIUS_KM + SOS_RADIUS_TOLERANCE_KM;
+// Raio do alarme: 2 km (+ folga do GPS). Se ninguém estiver nesse raio,
+// vale o raio ampliado de 5 km (+ folga).
+const NEAR_KM = SOS_RADIUS_KM + SOS_RADIUS_TOLERANCE_KM;
+const MAX_KM = SOS_RADIUS_EXTENDED_KM + SOS_RADIUS_TOLERANCE_KM;
 
 function haversineKm(lat1, lon1, lat2, lon2) {
   const R = 6371;
@@ -81,6 +83,10 @@ export default async function(req) {
       const km = haversineKm(emergency.latitude, emergency.longitude, u.latitude, u.longitude);
       if (km > MAX_KM) continue;
       recipients.push({ user_id: r.user_id, distance: km });
+    }
+    // Se tem gente dentro de 2 km, só eles recebem; senão, vale até 5 km.
+    if (recipients.some((x) => x.distance <= NEAR_KM)) {
+      recipients.splice(0, recipients.length, ...recipients.filter((x) => x.distance <= NEAR_KM));
     }
     if (!recipients.length) return Response.json({ ok: true, results: [] });
 

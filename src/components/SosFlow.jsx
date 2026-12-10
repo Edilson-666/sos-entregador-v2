@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { api } from "@/api/client";
-import { EMERGENCY_CATEGORIES, SOS_RADIUS_KM } from "@/lib/geo";
+import { EMERGENCY_CATEGORIES, SOS_RADIUS_KM, SOS_RADIUS_EXTENDED_KM } from "@/lib/geo";
 import { Loader2, X, AlertTriangle } from "lucide-react";
 
 export default function SosFlow({ user, coords, onClose }) {
@@ -40,6 +40,11 @@ export default function SosFlow({ user, coords, onClose }) {
       try {
         const r = await api.functions.invoke("sosNearbyDrivers", { lat, lng, radius: SOS_RADIUS_KM, sos_eligible: true });
         nearby = r?.data?.nearby || [];
+        // Ninguém perto? Amplia a busca.
+        if (nearby.length === 0) {
+          const r2 = await api.functions.invoke("sosNearbyDrivers", { lat, lng, radius: SOS_RADIUS_EXTENDED_KM, sos_eligible: true });
+          nearby = r2?.data?.nearby || [];
+        }
       } catch (e) {
         console.error("[SOS] Falha ao buscar entregadores próximos:", e);
       }
