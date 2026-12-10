@@ -21,6 +21,9 @@ Dono: Edilson (trabalha pelo celular Android, não é programador; responder em 
 - Só o admin muda `role` e `status_verificacao` (trigger `protect_user_fields`).
 - A aprovação também vale no servidor: função `public.is_approved()` no banco (RLS) e `_shared/approval.ts` nas funções. Mesma regra do `ApprovalGate`; mudar as três juntas.
 - "Excluir minha conta" (`accountDelete`): apaga arquivos, documentos, push e login; o histórico de SOS fica sem nome e sem foto. O admin não pode se excluir por ali.
+- Documentos de identidade ficam na pasta **privada** `documentos` (Storage), guardados só pelo caminho `<id>/arquivo`. Para ver: `CreateFileSignedUrl` / `PrivateImage`. Fotos de perfil, benefícios e áudios continuam na pasta pública `uploads`.
+- Regras do banco (migração `..._seguranca_sos_documentos.sql`): SOS, chat e respondentes só para quem faz parte do SOS (`emergency_member`); notificações só do dono; avaliação 1 vez por SOS, e a reputação é calculada por trigger.
+- Limite: 1 SOS a cada 5 min por pessoa (trigger `sos_rate_limit`). Alcance do SOS: **2 km**; se ninguém estiver nesse raio, amplia para **5 km** (`SOS_RADIUS_KM` e `SOS_RADIUS_EXTENDED_KM` em `src/lib/geo.js` e `_shared/sosRadius.ts`, mudar os dois). `sosNotifyNearby` só dispara para o dono do SOS, uma vez, com 0,5 km de folga do GPS.
 - Admin: `edilsonmbumba@gmail.com`.
 
 ## GitHub Actions (`.github/workflows/`)

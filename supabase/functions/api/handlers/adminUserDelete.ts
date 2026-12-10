@@ -1,5 +1,6 @@
 // @ts-nocheck — código portado do app original (JavaScript sem tipos).
 import { createClientFromRequest } from '../../_shared/client.ts';
+import { removeUserFolder } from '../../_shared/storageCleanup.ts';
 
 // Exclusão de conta de usuário — restrita ao ADMINISTRADOR PRINCIPAL.
 // A permissão é validada no BACKEND: papel "admin" + e-mail configurado em
@@ -48,6 +49,8 @@ export default async function(req) {
     });
 
     // Dados pessoais elimináveis (documentos, fotos de verificação, notificações, dispositivos push)
+    // Arquivos dos documentos (pasta privada).
+    await removeUserFolder(app.asServiceRole.supabase, 'documentos', user_id);
     await app.asServiceRole.entities.IdentityVerification.deleteMany({ user_id });
     await app.asServiceRole.entities.Notification.deleteMany({ user_id });
     await app.asServiceRole.entities.PushDevice.deleteMany({ user_id });

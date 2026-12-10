@@ -4,7 +4,7 @@ import { api } from "@/api/client";
 import StatusBadge from "@/components/StatusBadge";
 import SheetSelect from "@/components/SheetSelect";
 import { ESTADOS_LIST } from "@/components/StatePicker";
-import { Image } from "@/components/ui/image";
+import PrivateImage from "@/components/PrivateImage";
 import { toast } from "@/components/ui/use-toast";
 import {
   Loader2, Upload, CheckCircle, XCircle, AlertTriangle, ShieldCheck,
@@ -103,8 +103,9 @@ export default function Verification() {
         toast({ title: "Arquivo muito grande", description: "Máximo 10 MB." });
         return;
       }
-      const { file_url } = await api.integrations.Core.UploadFile({ file: img });
-      setForm((f) => ({ ...f, [field]: file_url }));
+      // Documentos vão para a pasta privada (só você e o admin veem).
+      const { file_path } = await api.integrations.Core.UploadPrivateFile({ file: img });
+      setForm((f) => ({ ...f, [field]: file_path }));
       toast({ title: "Imagem enviada com sucesso ✅" });
     } catch (e) {
       toast({ title: "Erro no upload da imagem", description: e?.message || "Verifique sua conexão e tente novamente." });
@@ -345,7 +346,7 @@ function PhotoUpload({ field, label, form, uploading, onUpload, capture }) {
       {hasImage ? (
         <div className="mt-2 space-y-2">
           <div className="rounded-xl overflow-hidden border border-border bg-muted/30 h-44">
-            <Image src={form[field]} alt={label} fittingType="fit" className="w-full h-full" />
+            <PrivateImage src={form[field]} alt={label} fittingType="fit" className="w-full h-full" />
           </div>
           <div className="flex gap-2">
             <button type="button" onClick={() => document.getElementById(`camera-${field}`)?.click()} className="flex-1 h-9 rounded-xl border border-border text-xs font-medium flex items-center justify-center gap-1">

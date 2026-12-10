@@ -1,11 +1,12 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { api } from "@/api/client";
-import { EMERGENCY_CATEGORIES } from "@/lib/geo";
+import { EMERGENCY_CATEGORIES, SOS_RADIUS_KM, SOS_RADIUS_EXTENDED_KM } from "@/lib/geo";
 import { Loader2, X, AlertTriangle } from "lucide-react";
 
 export default function SosFlow({ user, coords, onClose }) {
-  const [step, setStep] = useState("confirm"); // confirm | category | sending
+  const [step, setStep] = useState("confirm"); // confirm | category | sending | error
+  const [errorMsg, setErrorMsg] = useState("");
   const [selected, setSelected] = useState(null);
   const navigate = useNavigate();
 
@@ -14,24 +15,36 @@ export default function SosFlow({ user, coords, onClose }) {
     const lat = coords?.latitude;
     const lng = coords?.longitude;
 
-    // 1. Criar a ocorrência
-    const alert = await api.entities.EmergencyAlert.create({
-      user_id: user.id,
-      user_name: user.nome_preferido || user.nome_completo || user.full_name,
-      user_foto: user.foto,
-      tipo: selected,
-      latitude: lat,
-      longitude: lng,
-      status: "procurando",
-    });
+    // 1. Criar a ocorrência (o banco recusa mais de 1 SOS a cada 5 minutos)
+    let alert;
+    try {
+      alert = await api.entities.EmergencyAlert.create({
+        user_id: user.id,
+        user_name: user.nome_preferido || user.nome_completo || user.full_name,
+        user_foto: user.foto,
+        tipo: selected,
+        latitude: lat,
+        longitude: lng,
+        status: "procurando",
+      });
+    } catch (e) {
+      setErrorMsg(e?.message || "Não foi possível enviar o SOS. Verifique sua internet e tente de novo.");
+      setStep("error");
+      return;
+    }
 
-    // 2. Buscar entregadores verificados, disponíveis, com alertas ativos, dentro de 15 km
+    // 2. Buscar entregadores verificados, disponíveis, com alertas ativos, dentro do alcance do SOS (SOS_RADIUS_KM)
     // (busca feita no backend — a listagem de usuários não é permitida no app)
     let nearby = [];
     if (lat != null && lng != null) {
       try {
-        const r = await api.functions.invoke("sosNearbyDrivers", { lat, lng, radius: 15, sos_eligible: true });
+        const r = await api.functions.invoke("sosNearbyDrivers", { lat, lng, radius: SOS_RADIUS_KM, sos_eligible: true });
         nearby = r?.data?.nearby || [];
+        // Ninguém perto? Amplia a busca.
+        if (nearby.length === 0) {
+          const r2 = await api.functions.invoke("sosNearbyDrivers", { lat, lng, radius: SOS_RADIUS_EXTENDED_KM, sos_eligible: true });
+          nearby = r2?.data?.nearby || [];
+        }
       } catch (e) {
         console.error("[SOS] Falha ao buscar entregadores próximos:", e);
       }
@@ -99,7 +112,7 @@ export default function SosFlow({ user, coords, onClose }) {
       <div className="bg-card rounded-t-3xl sm:rounded-3xl w-full max-w-md p-6 max-h-[90vh] overflow-y-auto">
         <div className="flex justify-between items-center mb-4">
           <h2 className="text-lg font-bold">SOS Entregador</h2>
-          {step !== "sending" && (
+          {step !== "sending" && step !== "error" && (
             <button onClick={onClose} className="p-2 rounded-full hover:bg-muted">
               <X className="w-5 h-5" />
             </button>
@@ -156,6 +169,27 @@ export default function SosFlow({ user, coords, onClose }) {
             >
               ENVIAR ALERTA
             </button>
+          </div>
+        )}
+
+        {step === "error" && (
+          <div className="text-center py-4">
+            <div className="w-16 h-16 mx-auto rounded-full bg-red-500/15 flex items-center justify-center mb-4">
+              <AlertTriangle className="w-8 h-8 text-red-500" />
+            </div>
+            <p className="text-lg font-semibold mb-2">O SOS não foi enviado</p>
+            <p className="text-sm text-muted-foreground mb-6">{errorMsg}</p>
+            <div className="space-y-3">
+              <a href="tel:190" className="w-full h-14 rounded-2xl bg-red-600 text-white font-bold text-lg flex items-center justify-center">
+                LIGAR 190 (POLÍCIA)
+              </a>
+              <a href="tel:192" className="w-full h-12 rounded-2xl border border-border font-medium flex items-center justify-center">
+                Ligar 192 (SAMU)
+              </a>
+              <button onClick={onClose} className="w-full h-12 rounded-2xl border border-border font-medium hover:bg-muted">
+                Fechar
+              </button>
+            </div>
           </div>
         )}
 

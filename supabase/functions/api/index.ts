@@ -4,6 +4,7 @@ import accountDelete from './handlers/accountDelete.ts';
 import adminAlertRemove from './handlers/adminAlertRemove.ts';
 import adminAlertsList from './handlers/adminAlertsList.ts';
 import adminGetUserDetail from './handlers/adminGetUserDetail.ts';
+import adminProtectDocuments from './handlers/adminProtectDocuments.ts';
 import adminUserDelete from './handlers/adminUserDelete.ts';
 import benefitList from './handlers/benefitList.ts';
 import benefitMetrics from './handlers/benefitMetrics.ts';
@@ -32,6 +33,7 @@ const HANDLERS: Record<string, (req: Request) => Promise<Response>> = {
   adminAlertRemove,
   adminAlertsList,
   adminGetUserDetail,
+  adminProtectDocuments,
   adminUserDelete,
   benefitList,
   benefitMetrics,

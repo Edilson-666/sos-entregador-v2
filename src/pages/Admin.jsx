@@ -14,7 +14,7 @@ import BenefitsManager from "@/components/admin/BenefitsManager";
 import SheetSelect from "@/components/SheetSelect";
 import { brDayStart, brDaysAgoStart, brDateString, formatDateBR, formatDateTimeBR } from "@/lib/timezone";
 import { Users, Shield, AlertTriangle, CheckCircle, XCircle, Search, Crown, Megaphone, ScrollText, UserCheck, UserX, Activity, ChevronRight, Bell, Send, RefreshCw } from "lucide-react";
-import { Image } from "@/components/ui/image";
+import PrivateImage, { usePrivateUrl } from "@/components/PrivateImage";
 
 const PERIODOS = [
   { id: "all", label: "Todo o período" },
@@ -482,6 +482,10 @@ export default function Admin() {
 
       {tab === "verificacao" && (
         <div className="space-y-3">
+          <ProtectOldDocuments
+            verifications={verifications}
+            onDone={async () => setVerifications(await api.entities.IdentityVerification.list("-created_date", 500))}
+          />
           {pendingVerifications.length === 0 && <p className="text-sm text-muted-foreground text-center py-8">Nenhuma verificação pendente.</p>}
           {pendingVerifications.map((v) => (
             <div key={v.id} className="rounded-2xl border border-border bg-card p-4 space-y-2">
@@ -810,13 +814,54 @@ function Info({ label, value }) {
   );
 }
 
-function DocThumb({ label, url }) {
+function DocThumb({ label, url: src }) {
+  // Documento da pasta privada: abre com um link temporário.
+  const url = usePrivateUrl(src);
   return (
-    <a href={url} target="_blank" rel="noreferrer" className="block">
+    <a href={url || undefined} target="_blank" rel="noreferrer" className="block">
       <div className="w-20 h-20 rounded-xl overflow-hidden border border-border bg-muted/30">
-        <Image src={url} alt={label} fittingType="fit" className="w-full h-full" />
+        <PrivateImage src={src} alt={label} fittingType="fit" className="w-full h-full" />
       </div>
       <span className="block text-xs text-muted-foreground text-center mt-0.5">{label}</span>
     </a>
+  );
+}
+
+// Documentos enviados antes da pasta privada ficam com link público.
+// Este cartão aparece só enquanto existir algum, e move todos de uma vez.
+const OLD_DOC_FIELDS = ["foto_frente", "foto_verso", "foto_usuario", "foto_documento", "selfie_documento", "video_verificacao"];
+function ProtectOldDocuments({ verifications, onDone }) {
+  const [running, setRunning] = useState(false);
+  const count = verifications.filter((v) =>
+    OLD_DOC_FIELDS.some((f) => typeof v[f] === "string" && v[f].includes("/storage/v1/object/public/uploads/"))
+  ).length;
+  if (!count) return null;
+
+  const run = async () => {
+    setRunning(true);
+    try {
+      for (let i = 0; i < 40; i++) {
+        const r = await api.functions.invoke("adminProtectDocuments", {});
+        const d = r?.data || {};
+        if (d.errors?.length) console.warn("[documentos]", d.errors);
+        if (!d.remaining || !d.moved) break;
+      }
+      await onDone();
+      alert("Pronto! Os documentos antigos agora estão na pasta privada.");
+    } catch (e) {
+      alert(e?.message || "Não foi possível mover os documentos. Tente de novo.");
+    } finally {
+      setRunning(false);
+    }
+  };
+
+  return (
+    <div className="rounded-2xl border border-amber-500/40 bg-amber-500/10 p-4 space-y-2">
+      <p className="text-sm font-semibold">🔒 {count} cadastro(s) com documentos na pasta pública</p>
+      <p className="text-xs text-muted-foreground">São documentos enviados antes da pasta privada existir. Toque no botão para protegê-los. Só você vai conseguir abrir.</p>
+      <button onClick={run} disabled={running} className="w-full h-10 rounded-xl bg-amber-500 text-amber-950 font-bold text-sm disabled:opacity-50">
+        {running ? "Protegendo..." : "Proteger documentos antigos"}
+      </button>
+    </div>
   );
 }

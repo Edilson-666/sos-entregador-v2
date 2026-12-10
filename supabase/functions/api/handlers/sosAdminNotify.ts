@@ -18,6 +18,17 @@ export default async function(req) {
 
     const alert = await app.asServiceRole.entities.EmergencyAlert.get(emergency_id).catch(() => null);
     if (!alert) return Response.json({ error: 'Ocorrência não encontrada' }, { status: 404 });
+    // Só quem criou o SOS dispara o e-mail, e só uma vez (evita encher sua caixa).
+    if (alert.user_id !== user.id && user.role !== 'admin') return Response.json({ error: 'Acesso negado' }, { status: 403 });
+    const ja = await app.asServiceRole.entities.AdminLog.filter({ target_type: 'EmergencyAlertEmail', target_id: emergency_id }, '-created_date', 1);
+    if (ja.length) return Response.json({ ok: true, already_sent: true });
+    await app.asServiceRole.entities.AdminLog.create({
+      admin_id: user.id,
+      admin_name: 'Sistema',
+      action: 'E-mail de SOS enviado ao administrador',
+      target_type: 'EmergencyAlertEmail',
+      target_id: emergency_id,
+    });
     const owner = await app.asServiceRole.entities.User.get(alert.user_id).catch(() => null);
     const nome = alert.user_name || owner?.nome_completo || owner?.full_name || '—';
     const cidade = owner?.cidade || '—';
