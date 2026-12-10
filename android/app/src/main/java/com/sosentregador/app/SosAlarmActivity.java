@@ -16,7 +16,10 @@ import android.os.VibrationEffect;
 import android.os.Vibrator;
 import android.util.TypedValue;
 import android.view.Gravity;
+import android.view.View;
 import android.view.WindowManager;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -111,13 +114,31 @@ public class SosAlarmActivity extends Activity {
         }
     }
 
-    private LinearLayout buildLayout(String title, String body) {
+    private View buildLayout(String title, String body) {
+        // Fundo: foto do motoboy, escurecida para o texto ficar legível.
+        FrameLayout frame = new FrameLayout(this);
+        frame.setBackgroundColor(Color.parseColor("#3A0000"));
+
+        ImageView bg = new ImageView(this);
+        bg.setImageResource(R.drawable.sos_alarm_bg);
+        bg.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        frame.addView(bg, new FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+
+        View shade = new View(this);
+        shade.setBackground(new GradientDrawable(
+            GradientDrawable.Orientation.TOP_BOTTOM,
+            new int[] { Color.parseColor("#99000000"), Color.parseColor("#B3200000"), Color.parseColor("#F2000000") }));
+        frame.addView(shade, new FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setGravity(Gravity.CENTER);
-        root.setBackgroundColor(Color.parseColor("#7A0000"));
         int pad = dp(28);
         root.setPadding(pad, pad, pad, pad);
+        frame.addView(root, new FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
 
         TextView badge = new TextView(this);
         badge.setText("SOS");
@@ -131,7 +152,7 @@ public class SosAlarmActivity extends Activity {
         circle.setStroke(dp(6), Color.parseColor("#FF8A8A"));
         badge.setBackground(circle);
         LinearLayout.LayoutParams badgeLp = new LinearLayout.LayoutParams(dp(160), dp(160));
-        badgeLp.bottomMargin = dp(32);
+        badgeLp.bottomMargin = dp(28);
         root.addView(badge, badgeLp);
 
         TextView titleView = text(title, 26, true);
@@ -139,7 +160,13 @@ public class SosAlarmActivity extends Activity {
 
         TextView bodyView = text(body, 18, false);
         bodyView.setAlpha(0.9f);
-        root.addView(bodyView, wrap(dp(48)));
+        root.addView(bodyView, wrap(dp(24)));
+
+        // Mensagem de motivação.
+        TextView motto = text("Um motoboy precisa de você.\nSe una como família! 🤝", 20, true);
+        motto.setTextColor(Color.parseColor("#FFD54F"));
+        motto.setShadowLayer(dp(4), 0, dp(1), Color.BLACK);
+        root.addView(motto, wrap(dp(40)));
 
         Button accept = button("ACEITAR", "#16A34A");
         accept.setOnClickListener(v -> accept());
@@ -149,7 +176,7 @@ public class SosAlarmActivity extends Activity {
         decline.setOnClickListener(v -> finishAlarm());
         root.addView(decline, full(dp(56), 0));
 
-        return root;
+        return frame;
     }
 
     private TextView text(String value, int sp, boolean bold) {
@@ -158,6 +185,7 @@ public class SosAlarmActivity extends Activity {
         view.setTextColor(Color.WHITE);
         view.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
         view.setGravity(Gravity.CENTER);
+        view.setShadowLayer(dp(3), 0, dp(1), Color.BLACK);
         if (bold) view.setTypeface(Typeface.DEFAULT_BOLD);
         return view;
     }
