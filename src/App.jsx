@@ -96,6 +96,7 @@ const AuthenticatedApp = () => {
           <Route path="/alerta/:id" element={<RegionalAlertDetail />} />
           <Route path="/alertas-proximidade" element={<Alerts />} />
           <Route path="/alerta-proximidade/novo" element={<AlertCreate />} />
+          <Route path="/alerta-proximidade/:id" element={<AlertDetail />} />
           <Route path="/admin" element={<Admin />} />
           <Route path="/admin/usuario/:id" element={<AdminUserDetail />} />
           <Route path="/denunciar" element={<ReportPage />} />
