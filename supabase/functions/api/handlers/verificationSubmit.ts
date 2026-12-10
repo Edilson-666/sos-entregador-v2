@@ -27,6 +27,14 @@ export default async function(req) {
     if (!foto_verso) return Response.json({ error: 'Envie a foto do verso do documento.' }, { status: 400 });
     if (!foto_usuario) return Response.json({ error: 'Envie sua foto de rosto.' }, { status: 400 });
     if (!termos_aceitos) return Response.json({ error: 'É necessário concordar com os termos da plataforma.' }, { status: 400 });
+    // Documentos novos ficam na pasta privada, guardados pelo caminho. Cada um
+    // só pode usar arquivos da própria pasta ("<id>/...").
+    for (const f of [foto_frente, foto_verso, foto_usuario]) {
+      const s = String(f);
+      if (!/^https?:/i.test(s) && !s.startsWith(user.id + '/')) {
+        return Response.json({ error: 'Foto inválida. Envie as fotos de novo.' }, { status: 400 });
+      }
+    }
 
     // Impede várias solicitações iguais enquanto uma estiver em análise
     const existing = await app.asServiceRole.entities.IdentityVerification.filter({ user_id: user.id });

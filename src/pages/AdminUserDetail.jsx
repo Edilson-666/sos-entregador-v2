@@ -5,7 +5,7 @@ import StatusBadge from "@/components/StatusBadge";
 import UserAvatar from "@/components/UserAvatar";
 import { ArrowLeft, ShieldCheck, CheckCircle, XCircle, RefreshCw, MapPin, Home, Siren, Star, Flag, Activity, AlertTriangle } from "lucide-react";
 import { estadoNome } from "@/components/StatePicker";
-import { Image } from "@/components/ui/image";
+import PrivateImage, { usePrivateUrl } from "@/components/PrivateImage";
 import { formatDateBR, formatDateTimeBR } from "@/lib/timezone";
 import DeleteUserDialog from "@/components/admin/DeleteUserDialog";
 
@@ -313,11 +313,13 @@ function Row({ label, value, muted }) {
   );
 }
 
-function DocThumb({ label, url }) {
+function DocThumb({ label, url: src }) {
+  // Documento da pasta privada: abre com um link temporário.
+  const url = usePrivateUrl(src);
   return (
-    <a href={url} target="_blank" rel="noreferrer" className="block">
+    <a href={url || undefined} target="_blank" rel="noreferrer" className="block">
       <div className="w-20 h-20 rounded-xl overflow-hidden border border-border bg-muted/30">
-        <Image src={url} alt={label} fittingType="fit" className="w-full h-full" />
+        <PrivateImage src={src} alt={label} fittingType="fit" className="w-full h-full" />
       </div>
       <span className="block text-xs text-muted-foreground text-center mt-0.5">{label}</span>
     </a>

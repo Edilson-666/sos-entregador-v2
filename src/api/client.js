@@ -32,6 +32,8 @@ function authError(error, fallback) {
   return err;
 }
 
+export const PRIVATE_BUCKET = "documentos";
+
 async function currentUserId() {
   const { data } = await supabase.auth.getSession();
   return data?.session?.user?.id || null;
@@ -164,6 +166,26 @@ const integrations = {
       if (error) throw new Error(error.message || "Falha ao enviar o arquivo");
       const { data } = supabase.storage.from("uploads").getPublicUrl(path);
       return { file_url: data.publicUrl };
+    },
+    // Documentos de identidade: pasta PRIVADA. Devolve só o caminho do arquivo;
+    // para ver, use CreateFileSignedUrl (só o dono e o admin conseguem).
+    async UploadPrivateFile({ file }) {
+      const uid = await currentUserId();
+      if (!uid) throw new Error("Faça login para enviar arquivos");
+      const ext = (file?.name?.split(".").pop() || file?.type?.split("/").pop() || "bin").toLowerCase();
+      const path = `${uid}/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
+      const { error } = await supabase.storage.from(PRIVATE_BUCKET).upload(path, file, {
+        contentType: file?.type || undefined,
+        upsert: false,
+      });
+      if (error) throw new Error(error.message || "Falha ao enviar o arquivo");
+      return { file_path: path };
+    },
+    // Link temporário (1 hora) para abrir um documento da pasta privada.
+    async CreateFileSignedUrl({ path, expiresIn = 3600 }) {
+      const { data, error } = await supabase.storage.from(PRIVATE_BUCKET).createSignedUrl(path, expiresIn);
+      if (error) throw new Error(error.message || "Não foi possível abrir o arquivo");
+      return { signed_url: data.signedUrl };
     },
   },
 };

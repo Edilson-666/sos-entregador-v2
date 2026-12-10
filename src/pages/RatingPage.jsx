@@ -18,7 +18,6 @@ export default function RatingPage() {
   const submit = async () => {
     setSubmitting(true);
     try {
-      const alert = await api.entities.EmergencyAlert.get(id);
       const me = await api.auth.me();
       const allResponders = await api.entities.EmergencyResponder.filter({ emergency_id: id });
       const responders = allResponders.filter((r) => ["aceitou", "a_caminho", "chegou"].includes(r.status));
@@ -33,10 +32,7 @@ export default function RatingPage() {
           comment,
           tags,
         });
-        // Atualiza reputação do ajudante (média simples)
-        const allRatings = await api.entities.Rating.filter({ evaluated_user_id: r.user_id });
-        const avg = allRatings.reduce((s, x) => s + x.rating, 0) / allRatings.length;
-        await api.entities.User.update(r.user_id, { reputacao: Math.round(avg * 10) / 10 });
+        // A reputação do ajudante é recalculada pelo banco (média das avaliações).
       }
       navigate("/historico");
     } catch (e) {
