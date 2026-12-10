@@ -22,12 +22,13 @@ export const SOS_RADIUS_KM = 2;
 // Se ninguém estiver dentro de SOS_RADIUS_KM, o SOS procura até esta distância.
 export const SOS_RADIUS_EXTENDED_KM = 5;
 
-// Conta usuários perto: até 1 km e até o alcance do SOS (os dois incluem os mais perto).
-export function countByDistance(users, originLat, originLng) {
+// Conta entregadores perto: até 1 km e até o alcance do SOS (os dois incluem
+// os mais perto). O servidor manda só a distância (km), nunca a posição exata.
+export function countByDistance(users) {
   const buckets = { ate1: 0, alcance: 0 };
   users.forEach((u) => {
-    if (u.latitude == null || u.longitude == null) return;
-    const d = haversineKm(originLat, originLng, u.latitude, u.longitude);
+    const d = Number(u.distance);
+    if (!Number.isFinite(d)) return;
     if (d <= 1) buckets.ate1++;
     if (d <= SOS_RADIUS_KM) buckets.alcance++;
   });

@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { isValidCpf, ageFromBirthDate } from "@/lib/validation";
 import { Link } from "react-router-dom";
 import { api } from "@/api/client";
 import { appUrl } from "@/lib/basePath";
@@ -93,6 +94,19 @@ export default function Register() {
     }
     if (!profile.nome_completo || !profile.cpf || !profile.telefone || !profile.cidade || !profile.cep || !profile.numero) {
       setError("Preencha todos os campos obrigatórios (incluindo CEP e número).");
+      return;
+    }
+    if (!isValidCpf(profile.cpf)) {
+      setError("CPF inválido. Confira os números.");
+      return;
+    }
+    const idade = ageFromBirthDate(profile.data_nascimento);
+    if (idade == null) {
+      setError("Informe sua data de nascimento.");
+      return;
+    }
+    if (idade < 18) {
+      setError("O SOS Entregador é só para maiores de 18 anos.");
       return;
     }
     if (!enderecoConfirmado) {
@@ -215,8 +229,8 @@ export default function Register() {
             <Input value={profile.cpf} onChange={(e) => setProfile({ ...profile, cpf: e.target.value })} placeholder="000.000.000-00" className="h-12" required />
           </div>
           <div className="space-y-2">
-            <Label>Data de nascimento</Label>
-            <Input type="date" value={profile.data_nascimento} onChange={(e) => setProfile({ ...profile, data_nascimento: e.target.value })} className="h-12" />
+            <Label>Data de nascimento *</Label>
+            <Input type="date" value={profile.data_nascimento} onChange={(e) => setProfile({ ...profile, data_nascimento: e.target.value })} className="h-12" required />
           </div>
         </div>
         <div className="space-y-2">

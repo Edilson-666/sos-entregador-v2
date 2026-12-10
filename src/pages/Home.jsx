@@ -24,7 +24,6 @@ export default function Home() {
   const [nearby, setNearby] = useState([]);
   const [showSos, setShowSos] = useState(false);
   const [regionalAlerts, setRegionalAlerts] = useState([]);
-  const [updatingLoc, setUpdatingLoc] = useState(false);
   const { coords, error } = useGeolocation();
 
   const loadData = async () => {
@@ -46,25 +45,13 @@ export default function Home() {
     loadData();
   }, [coords?.latitude, coords?.longitude]);
 
-  // Atualiza localização do usuário no banco
-  useEffect(() => {
-    if (coords && user?.id) {
-      setUpdatingLoc(true);
-      api.entities.User.update(user.id, {
-        latitude: coords.latitude,
-        longitude: coords.longitude,
-        localizacao_atualizada: new Date().toISOString(),
-      }).finally(() => setUpdatingLoc(false));
-    }
-  }, [coords?.latitude, coords?.longitude, user?.id]);
-
   const toggleAvailability = async () => {
     const next = !user.disponibilidade;
     setUser({ ...user, disponibilidade: next });
     await api.entities.User.update(user.id, { disponibilidade: next });
   };
 
-  const buckets = coords ? countByDistance(nearby, coords.latitude, coords.longitude) : { ate1: 0, alcance: 0 };
+  const buckets = countByDistance(nearby);
   const canUseSOS = user?.status_verificacao === "verificado";
 
   if (!user) return (
@@ -157,7 +144,6 @@ export default function Home() {
                 <p className="text-xs text-white/70 font-mono">{coords.latitude.toFixed(5)}, {coords.longitude.toFixed(5)}</p>
                 <p className="text-xs text-green-400 mt-1 flex items-center gap-1">
                   <span className="w-1.5 h-1.5 rounded-full bg-green-400" /> Precisão: Alta
-                  {updatingLoc && <span className="text-white/40 ml-1">• atualizando</span>}
                 </p>
               </>
             ) : (

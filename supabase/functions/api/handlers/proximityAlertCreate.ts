@@ -3,6 +3,7 @@ import { createClientFromRequest } from '../../_shared/client.ts';
 import { isApproved, notApprovedResponse } from '../../_shared/approval.ts';
 import { sendPush } from '../../_shared/pushSend.ts';
 import { ALERT_EXPIRY_HOURS, ALERT_RADIOS_METERS, haversineMeters, buildAlertPushPayload } from '../../_shared/proximityAlerts.ts';
+import { isLocationFresh } from '../../_shared/sosRadius.ts';
 
 // Cria um alerta de proximidade do usuário, encontra entregadores verificados e
 // elegíveis dentro do raio escolhido (500m ou 1km), registra destinatários,
@@ -16,6 +17,13 @@ export default async function(req) {
     if (!isApproved(user)) return notApprovedResponse();
     if (user.bloqueado) return Response.json({ error: 'Usuário bloqueado.' }, { status: 403 });
     if (user.suspenso) return Response.json({ error: 'Usuário suspenso.' }, { status: 403 });
+    // Limite: 1 alerta a cada 10 minutos por pessoa (evita encher os outros de notificações).
+    if (user.role !== 'admin') {
+      const ultimo = (await app.asServiceRole.entities.ProximityAlert.filter({ user_id: user.id }, '-created_date', 1))[0];
+      if (ultimo && Date.now() - new Date(ultimo.created_date).getTime() < 10 * 60 * 1000) {
+        return Response.json({ error: 'Você já enviou um alerta há menos de 10 minutos. Espere um pouco para enviar outro.' }, { status: 429 });
+      }
+    }
 
     const body = await req.json();
     const { message, audio_url, latitude, longitude, radius_meters } = body || {};
@@ -67,7 +75,7 @@ export default async function(req) {
       if (u.status_verificacao !== 'verificado') continue;
       if (u.receber_alertas === false) continue;
       if (u.receber_alertas_proximidade === false) continue;
-      if (u.latitude == null || u.longitude == null) continue;
+      if (u.latitude == null || u.longitude == null || !isLocationFresh(u)) continue;
       const dist = haversineMeters(lat, lng, u.latitude, u.longitude);
       if (dist <= radius) nearby.push({ id: u.id, distance: dist });
     }
