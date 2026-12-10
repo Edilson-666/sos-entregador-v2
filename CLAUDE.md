@@ -24,6 +24,10 @@ Dono: Edilson (trabalha pelo celular Android, não é programador; responder em 
 - Documentos de identidade ficam na pasta **privada** `documentos` (Storage), guardados só pelo caminho `<id>/arquivo`. Para ver: `CreateFileSignedUrl` / `PrivateImage`. Fotos de perfil, benefícios e áudios continuam na pasta pública `uploads`.
 - Regras do banco (migração `..._seguranca_sos_documentos.sql`): SOS, chat e respondentes só para quem faz parte do SOS (`emergency_member`); notificações só do dono; avaliação 1 vez por SOS, e a reputação é calculada por trigger.
 - Limite: 1 SOS a cada 5 min por pessoa (trigger `sos_rate_limit`). Alcance do SOS: **2 km**; se ninguém estiver nesse raio, amplia para **5 km** (`SOS_RADIUS_KM` e `SOS_RADIUS_EXTENDED_KM` em `src/lib/geo.js` e `_shared/sosRadius.ts`, mudar os dois). `sosNotifyNearby` só dispara para o dono do SOS, uma vez, com 0,5 km de folga do GPS.
+- Localização: `useLocationSync` (no `AppLayout`) salva a posição ao abrir/voltar ao app e a cada 3 min com ele aberto. Localização com mais de 3 h é ignorada no SOS e nos alertas (`isLocationFresh`). Sem localização em segundo plano.
+- `sosNearbyDrivers`: na tela inicial devolve só a distância; no SOS exige um SOS recente do próprio usuário e usa a posição do SOS.
+- Conta aprovada já fica "Disponível" (`verificationReview`). Alerta de proximidade: 1 a cada 10 min.
+- Cadastro: CPF validado e maior de 18 anos (`src/lib/validation.js`). Arquivos: máx. 10 MB; `uploads` só imagem/áudio, `documentos` só imagem.
 - Admin: `edilsonmbumba@gmail.com`.
 
 ## GitHub Actions (`.github/workflows/`)

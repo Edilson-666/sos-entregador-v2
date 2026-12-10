@@ -2,7 +2,7 @@
 import { createClientFromRequest } from '../../_shared/client.ts';
 import { isApproved, notApprovedResponse } from '../../_shared/approval.ts';
 import { sendPush } from '../../_shared/pushSend.ts';
-import { SOS_RADIUS_KM, SOS_RADIUS_EXTENDED_KM, SOS_RADIUS_TOLERANCE_KM } from '../../_shared/sosRadius.ts';
+import { SOS_RADIUS_KM, SOS_RADIUS_EXTENDED_KM, SOS_RADIUS_TOLERANCE_KM, isLocationFresh } from '../../_shared/sosRadius.ts';
 
 const GEO_TIMEOUT_MS = 2500;
 // Raio do alarme: 2 km (+ folga do GPS). Se ninguém estiver nesse raio,
@@ -79,7 +79,7 @@ export default async function(req) {
       if (recipients.some((x) => x.user_id === r.user_id)) continue;
       const u = await svc.User.get(r.user_id).catch(() => null);
       if (!u || u.bloqueado || u.suspenso || u.status_verificacao !== 'verificado') continue;
-      if (u.latitude == null || u.longitude == null) continue;
+      if (u.latitude == null || u.longitude == null || !isLocationFresh(u)) continue;
       const km = haversineKm(emergency.latitude, emergency.longitude, u.latitude, u.longitude);
       if (km > MAX_KM) continue;
       recipients.push({ user_id: r.user_id, distance: km });

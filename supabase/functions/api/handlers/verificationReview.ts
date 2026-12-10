@@ -37,7 +37,8 @@ export default async function(req) {
         data_analise: now,
         admin_responsavel: adminName,
       });
-      await app.asServiceRole.entities.User.update(v.user_id, { status_verificacao: 'verificado', motivo_reprovacao: '' });
+      // Aprovado já fica "Disponível" para receber SOS (a pessoa pode desligar na tela inicial).
+      await app.asServiceRole.entities.User.update(v.user_id, { status_verificacao: 'verificado', motivo_reprovacao: '', disponibilidade: true });
     } else if (action === 'reprovar') {
       newStatus = 'reprovado';
       const motivoText = (motivo || '').trim() || 'Não especificado';

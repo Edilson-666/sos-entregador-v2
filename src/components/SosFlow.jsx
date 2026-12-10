@@ -38,11 +38,11 @@ export default function SosFlow({ user, coords, onClose }) {
     let nearby = [];
     if (lat != null && lng != null) {
       try {
-        const r = await api.functions.invoke("sosNearbyDrivers", { lat, lng, radius: SOS_RADIUS_KM, sos_eligible: true });
+        const r = await api.functions.invoke("sosNearbyDrivers", { lat, lng, radius: SOS_RADIUS_KM, sos_eligible: true, emergency_id: alert.id });
         nearby = r?.data?.nearby || [];
         // Ninguém perto? Amplia a busca.
         if (nearby.length === 0) {
-          const r2 = await api.functions.invoke("sosNearbyDrivers", { lat, lng, radius: SOS_RADIUS_EXTENDED_KM, sos_eligible: true });
+          const r2 = await api.functions.invoke("sosNearbyDrivers", { lat, lng, radius: SOS_RADIUS_EXTENDED_KM, sos_eligible: true, emergency_id: alert.id });
           nearby = r2?.data?.nearby || [];
         }
       } catch (e) {

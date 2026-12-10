@@ -6,6 +6,7 @@ import { Home, Gift, User as UserIcon, Settings, Shield, Bell, Crown, Megaphone 
 import SosAlarmOverlay from "@/components/SosAlarmOverlay";
 import AlertAlarmOverlay from "@/components/AlertAlarmOverlay";
 import { cn } from "@/lib/utils";
+import { useLocationSync } from "@/hooks/useLocationSync";
 
 const navItems = [
   { to: "/", label: "Início", icon: Home },
@@ -29,6 +30,9 @@ export default function AppLayout() {
   useEffect(() => {
     api.auth.me().then(setUser).catch(() => {});
   }, []);
+
+  // Mantém a localização em dia para o SOS chegar a quem está perto de verdade.
+  useLocationSync(user);
 
   // As notificações do aplicativo usam exclusivamente FCM nativo.
   // Não há Web Push, Service Worker ou PushManager neste app.
