@@ -4,9 +4,9 @@ import { Clock, FileText, LogOut, RefreshCw, XCircle } from "lucide-react";
 import { api } from "@/api/client";
 import { useAuth } from "@/lib/AuthContext";
 
-// Telas que quem ainda não foi aprovado pode abrir: enviar documentos e ler
-// os termos e a política de privacidade.
-const ALLOWED_WHILE_PENDING = ["/verificacao", "/privacidade", "/termos"];
+// Tela que quem ainda não foi aprovado pode abrir: enviar documentos.
+// (Termos e Política de Privacidade são públicas e ficam fora deste filtro.)
+const ALLOWED_WHILE_PENDING = ["/verificacao"];
 
 const isApproved = (u) =>
   u?.role === "admin" || u?.role === "lider_estadual" || u?.status_verificacao === "verificado";

@@ -1,11 +1,12 @@
 import React from "react";
-import { formatDateBR } from "@/lib/timezone";
+// Atualize esta data sempre que mudar o texto dos termos.
+const LAST_UPDATED = "10/12/2026";
 
 export default function Terms() {
   return (
     <div className="space-y-4 text-sm leading-relaxed">
       <h1 className="text-xl font-bold">Termos de Uso</h1>
-      <p className="text-muted-foreground">Última atualização: {formatDateBR(new Date())}</p>
+      <p className="text-muted-foreground">Última atualização: {LAST_UPDATED}</p>
 
       <Section title="1. Natureza do serviço">
         O SOS Entregador é uma ferramenta de apoio entre entregadores. NÃO substitui a Polícia (190), SAMU (192) ou Bombeiros (193). Em situações de risco de vida, contate imediatamente os serviços oficiais.
@@ -19,8 +20,8 @@ export default function Terms() {
         O botão SOS deve ser acionado somente em situações reais de emergência. O acionamento falso ou abusivo pode resultar em suspensão ou bloqueio da conta. Acionamentos legítimos repetidos não são punidos.
       </Section>
 
-      <Section title="4. Assinatura">
-        O uso pleno dos recursos requer assinatura anual de R$ 50,00. O período de teste pode ser configurado pelo administrador. Assinaturas vencidas limitam o acesso aos recursos.
+      <Section title="4. Gratuidade">
+        O SOS Entregador é gratuito. Não cobramos pelo cadastro, pelo uso do botão SOS nem pelos demais recursos do aplicativo.
       </Section>
 
       <Section title="5. Conduta">
