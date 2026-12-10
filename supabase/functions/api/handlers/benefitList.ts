@@ -1,5 +1,6 @@
 // @ts-nocheck — código portado do app original (JavaScript sem tipos).
 import { createClientFromRequest } from '../../_shared/client.ts';
+import { isApproved, notApprovedResponse } from '../../_shared/approval.ts';
 import { isLive, matchesUser } from '../../_shared/benefits.ts';
 
 export default async function(req) {
@@ -7,6 +8,7 @@ export default async function(req) {
     const app = createClientFromRequest(req);
     const user = await app.auth.me();
     if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
+    if (!isApproved(user)) return notApprovedResponse();
     const benefits = await app.entities.Benefit.list("-created_date", 200);
     const live = benefits.filter((b) => matchesUser(b, user) && isLive(b));
     const views = await app.asServiceRole.entities.BenefitView.filter({ user_id: user.id });

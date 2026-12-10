@@ -19,6 +19,8 @@ Dono: Edilson (trabalha pelo celular Android, não é programador; responder em 
 - Cadastro **sem confirmação de e-mail** (`enable_confirmations = false`). A senha é criada uma vez e o app fica logado.
 - O usuário fica numa **tela de espera** (`src/components/ApprovalGate.jsx`) até o admin aprovar (`status_verificacao = verificado`). `admin` e `lider_estadual` passam direto.
 - Só o admin muda `role` e `status_verificacao` (trigger `protect_user_fields`).
+- A aprovação também vale no servidor: função `public.is_approved()` no banco (RLS) e `_shared/approval.ts` nas funções. Mesma regra do `ApprovalGate`; mudar as três juntas.
+- "Excluir minha conta" (`accountDelete`): apaga arquivos, documentos, push e login; o histórico de SOS fica sem nome e sem foto. O admin não pode se excluir por ali.
 - Admin: `edilsonmbumba@gmail.com`.
 
 ## GitHub Actions (`.github/workflows/`)
@@ -41,8 +43,6 @@ Use sempre `${import.meta.env.BASE_URL}images/...`, que funciona no site e no ap
 - Erro `429 Too Many Requests` no build Android é do Maven, não do código: basta rodar de novo.
 
 ## Pendências
-- Botão **"Excluir minha conta"**: chama `accountDelete`, que ainda não existe no servidor. A Google exige que funcione.
-- A aprovação só é checada no app. O servidor (RLS) ainda não bloqueia usuário não aprovado.
 - Recuperar senha por e-mail não funciona (falta configurar SMTP, ex.: Resend).
 - Confirmar no celular que a tela cheia do alarme abre (permissão do Android 14+).
 - Play Console: URL de privacidade, segurança dos dados, conta de teste para revisores, declaração de tela cheia, 12 testadores por 14 dias.

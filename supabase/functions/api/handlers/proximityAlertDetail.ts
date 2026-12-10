@@ -1,5 +1,6 @@
 // @ts-nocheck — código portado do app original (JavaScript sem tipos).
 import { createClientFromRequest } from '../../_shared/client.ts';
+import { isApproved, notApprovedResponse } from '../../_shared/approval.ts';
 
 // Detalhe de um alerta. Acesso liberado ao dono, admin ou destinatário.
 // Registra UMA visualização por destinatário (idempotente) e devolve reações.
@@ -8,6 +9,7 @@ export default async function(req) {
     const app = createClientFromRequest(req);
     const user = await app.auth.me();
     if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
+    if (!isApproved(user)) return notApprovedResponse();
     const body = await req.json();
     const { id } = body || {};
     if (!id) return Response.json({ error: 'id obrigatório' }, { status: 400 });

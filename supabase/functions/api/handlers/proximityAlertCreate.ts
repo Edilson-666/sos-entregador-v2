@@ -1,5 +1,6 @@
 // @ts-nocheck — código portado do app original (JavaScript sem tipos).
 import { createClientFromRequest } from '../../_shared/client.ts';
+import { isApproved, notApprovedResponse } from '../../_shared/approval.ts';
 import { sendPush } from '../../_shared/pushSend.ts';
 import { ALERT_EXPIRY_HOURS, ALERT_RADIOS_METERS, haversineMeters, buildAlertPushPayload } from '../../_shared/proximityAlerts.ts';
 
@@ -12,6 +13,7 @@ export default async function(req) {
     const app = createClientFromRequest(req);
     const user = await app.auth.me();
     if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
+    if (!isApproved(user)) return notApprovedResponse();
     if (user.bloqueado) return Response.json({ error: 'Usuário bloqueado.' }, { status: 403 });
     if (user.suspenso) return Response.json({ error: 'Usuário suspenso.' }, { status: 403 });
 
