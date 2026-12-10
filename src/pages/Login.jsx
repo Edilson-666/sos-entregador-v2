@@ -11,7 +11,7 @@ import { Capacitor } from "@capacitor/core";
 // não voltaria para o app: o botão aparece só no site.
 const SHOW_GOOGLE_LOGIN = !Capacitor.isNativePlatform();
 
-const HERO_URL = `${import.meta.env.BASE_URL}images/login-hero.png`;
+const HERO_URL = `${import.meta.env.BASE_URL}images/home-bg.jpg`;
 
 export default function Login() {
   const [email, setEmail] = useState("");

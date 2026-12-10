@@ -10,7 +10,7 @@ import { Image } from "@/components/ui/image";
 import { MapPin, Users, AlertCircle, Phone, ShieldCheck, Signal, AlertTriangle, Megaphone } from "lucide-react";
 import PullToRefresh from "@/components/PullToRefresh";
 
-const BG_URL = `${import.meta.env.BASE_URL}images/home-bg.png`;
+const BG_URL = `${import.meta.env.BASE_URL}images/home-bg.jpg`;
 const COMMUNITY_URL = `${import.meta.env.BASE_URL}images/comunidade.png`;
 
 const EMERGENCY_NUMBERS = [
@@ -78,8 +78,8 @@ export default function Home() {
       {/* Fundo de emergência (cidade à noite + overlay escuro) */}
       <div className="fixed inset-0 -z-10 overflow-hidden">
         <Image src={BG_URL} alt="" fittingType="fill" className="w-full h-full" />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/85 via-black/70 to-black/90" />
-        <div className="absolute inset-0 bg-red-950/30" />
+        <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/45 to-black/85" />
+        <div className="absolute inset-0 bg-red-950/20" />
       </div>
 
       <PullToRefresh onRefresh={loadData}>
