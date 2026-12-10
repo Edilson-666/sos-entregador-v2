@@ -2,6 +2,7 @@
 // tudo sobre o Supabase.
 import { createClient } from "@supabase/supabase-js";
 import { createEntities, fromRow } from "@shared/entities.js";
+import { Capacitor } from "@capacitor/core";
 import { appUrl } from "@/lib/basePath";
 
 // Guarda o "#..." original antes que o Supabase o consuma (link de recuperação de senha).
@@ -19,6 +20,12 @@ export const supabase = createClient(SUPABASE_URL || "http://localhost:54321", S
 });
 
 const absolute = (path) => new URL(appUrl(path || "/"), window.location.origin).toString();
+
+// Site público. No app Android o endereço é "https://localhost", que não abre a
+// partir de um e-mail: o link de troca de senha precisa apontar para o site.
+const PUBLIC_SITE_URL = "https://edilson-666.github.io/sos-entregador-v2";
+const publicUrl = (path) =>
+  Capacitor.isNativePlatform() ? `${PUBLIC_SITE_URL}${path}` : absolute(path);
 
 function authError(error, fallback) {
   const map = {
@@ -101,7 +108,7 @@ const auth = {
 
   async resetPasswordRequest(email) {
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: absolute("/reset-password"),
+      redirectTo: publicUrl("/reset-password"),
     });
     if (error) throw authError(error, "Falha ao enviar o e-mail");
   },
