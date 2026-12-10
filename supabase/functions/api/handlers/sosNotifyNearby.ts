@@ -50,7 +50,7 @@ export default async function(req) {
 
     // O ID precisa ser exatamente o mesmo canal criado no Android em nativePush.js.
     const base = {
-      title: "🔴 SOS ENTREGADOR",
+      title: "🚨 SOS — Motoboy precisando de ajuda",
       tag: "sos-" + emergency_id,
       requireInteraction: true,
       renotify: true,
@@ -66,6 +66,8 @@ export default async function(req) {
         emergency_id,
         channel: "sos_emergency",
         priority: "high",
+        // Toca como alarme no app Android, com tela de ACEITAR / RECUSAR.
+        modo: "alarm",
       },
     };
 
@@ -76,7 +78,7 @@ export default async function(req) {
       const dist = formatDistance(Number(r.distance));
       if (dist) parts.push(`~${dist} de você`);
       if (area) parts.push(String(area));
-      return { ...base, body: "🚨 ALGUÉM PRECISA DE AJUDA" + (parts.length ? " — " + parts.join(" • ") : "") };
+      return { ...base, body: parts.length ? parts.join(" • ") : "Um entregador perto de você precisa de ajuda." };
     };
 
     const results = await sendPush(app, {
