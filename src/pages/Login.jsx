@@ -27,7 +27,14 @@ export default function Login() {
     setError("");
     setLoading(true);
     try {
-      await api.auth.loginViaEmailPassword(email, password);
+      await api.auth.loginViaEmailPassword(email.trim(), password);
+      // Confere se o perfil carrega antes de sair da tela: se falhar, o app
+      // voltaria para o login sem dizer nada.
+      try {
+        await api.auth.me();
+      } catch (profileErr) {
+        throw new Error(`Login feito, mas o perfil não carregou: ${profileErr.message || "erro desconhecido"}`);
+      }
       window.location.href = appUrl(returnTo);
     } catch (err) {
       setError(err.message || "E-mail ou senha inválidos");

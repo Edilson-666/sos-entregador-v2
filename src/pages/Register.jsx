@@ -57,6 +57,33 @@ export default function Register() {
     }
   };
 
+  // Salva os dados do entregador; a verificação começa como "pendente".
+  const saveProfile = () =>
+    api.auth.updateMe({
+      nome_completo: profile.nome_completo,
+      nome_preferido: profile.nome_preferido || profile.nome_completo.split(" ")[0],
+      cpf: profile.cpf,
+      data_nascimento: profile.data_nascimento,
+      telefone: profile.telefone,
+      cep: profile.cep,
+      rua: profile.rua,
+      numero: profile.numero,
+      complemento: profile.complemento,
+      bairro: profile.bairro,
+      cidade: profile.cidade,
+      estado: profile.estado,
+      plataforma: profile.plataforma,
+      status_verificacao: "pendente",
+      disponibilidade: false,
+      receber_alertas: true,
+      receber_alertas_regionais: true,
+      localizacao_compartilhada: "emergencia",
+      vezes_ajudou: 0,
+      reputacao: 5,
+      bloqueado: false,
+      suspenso: false,
+    });
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
@@ -74,7 +101,15 @@ export default function Register() {
     }
     setLoading(true);
     try {
-      await api.auth.register({ email, password });
+      const data = await api.auth.register({ email: email.trim(), password });
+      if (data?.session) {
+        // Sem confirmação de e-mail: já entra, salva o perfil e vai enviar os
+        // documentos. Quem libera o uso do app é o administrador.
+        await saveProfile();
+        window.location.href = appUrl("/verificacao");
+        return;
+      }
+      // Se a confirmação de e-mail estiver ligada no Supabase, pede o código.
       setShowOtp(true);
     } catch (err) {
       setError(err.message || "Falha no cadastro");
@@ -87,35 +122,11 @@ export default function Register() {
     setError("");
     setLoading(true);
     try {
-      const result = await api.auth.verifyOtp({ email, otpCode });
+      const result = await api.auth.verifyOtp({ email: email.trim(), otpCode });
       if (result?.access_token) {
         api.auth.setToken(result.access_token);
       }
-      // Salvar dados do perfil do entregador
-      await api.auth.updateMe({
-        nome_completo: profile.nome_completo,
-        nome_preferido: profile.nome_preferido || profile.nome_completo.split(" ")[0],
-        cpf: profile.cpf,
-        data_nascimento: profile.data_nascimento,
-        telefone: profile.telefone,
-        cep: profile.cep,
-        rua: profile.rua,
-        numero: profile.numero,
-        complemento: profile.complemento,
-        bairro: profile.bairro,
-        cidade: profile.cidade,
-        estado: profile.estado,
-        plataforma: profile.plataforma,
-        status_verificacao: "pendente",
-        disponibilidade: false,
-        receber_alertas: true,
-        receber_alertas_regionais: true,
-        localizacao_compartilhada: "emergencia",
-        vezes_ajudou: 0,
-        reputacao: 5,
-        bloqueado: false,
-        suspenso: false,
-      });
+      await saveProfile();
       window.location.href = appUrl("/verificacao");
     } catch (err) {
       setError(err.message || "Código inválido");

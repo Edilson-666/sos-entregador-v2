@@ -6,7 +6,8 @@ site_url = "http://localhost:5173"
 additional_redirect_urls = ["http://localhost:5173/**"]
 
 [auth.email]
-enable_confirmations = true
+# Sem confirmação por e-mail: quem libera o uso do app é o administrador.
+enable_confirmations = false
 otp_length = 6
 
 [auth.email.template.confirmation]

@@ -41,6 +41,7 @@ import RatingPage from './pages/RatingPage';
 import EditProfile from './pages/EditProfile';
 import NotificationPermission from './pages/NotificationPermission';
 import { nativePushSupported, registerNativePush } from '@/lib/nativePush';
+import ApprovalGate from '@/components/ApprovalGate';
 
 const AuthenticatedApp = () => {
   const { isLoadingAuth, isLoadingPublicSettings, authError, navigateToLogin } = useAuth();
@@ -73,6 +74,7 @@ const AuthenticatedApp = () => {
       <Route path="/forgot-password" element={<ForgotPassword />} />
       <Route path="/reset-password" element={<ResetPassword />} />
       <Route element={<ProtectedRoute unauthenticatedElement={<Navigate to="/login" replace />} />}>
+        <Route element={<ApprovalGate />}>
         <Route element={<AppLayout />}>
           <Route path="/" element={<Home />} />
           <Route path="/emergencia/:id" element={<EmergencyActive />} />
@@ -98,6 +100,7 @@ const AuthenticatedApp = () => {
           <Route path="/avaliar/:id" element={<RatingPage />} />
           <Route path="/perfil/editar" element={<EditProfile />} />
           <Route path="/notificacoes-permissao" element={<NotificationPermission />} />
+        </Route>
         </Route>
       </Route>
       <Route path="*" element={<PageNotFound />} />
