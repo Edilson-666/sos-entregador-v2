@@ -11,7 +11,7 @@ import { MapPin, Users, AlertCircle, Phone, ShieldCheck, Signal, AlertTriangle, 
 import PullToRefresh from "@/components/PullToRefresh";
 
 const BG_URL = `${import.meta.env.BASE_URL}images/home-bg.jpg`;
-const COMMUNITY_URL = `${import.meta.env.BASE_URL}images/comunidade.png`;
+const COMMUNITY_URL = `${import.meta.env.BASE_URL}images/comunidade.jpg`;
 
 const EMERGENCY_NUMBERS = [
   { name: "Polícia", number: "190", color: "bg-blue-600", ring: "ring-blue-400/30" },
