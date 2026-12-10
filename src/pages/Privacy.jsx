@@ -18,8 +18,9 @@ export default function Privacy() {
       <Section title="2. Dados que coletamos">
         <List items={[
           "Cadastro: nome completo, apelido, CPF, data de nascimento, telefone, e-mail, endereço (CEP, rua, número, bairro, cidade e estado) e plataforma de entregas em que trabalha.",
-          "Verificação de identidade: fotos de documentos, selfie ou vídeo enviados por você para o administrador confirmar sua identidade.",
+          "Verificação de identidade: fotos de documentos e selfie enviadas por você para o administrador confirmar sua identidade.",
           "Localização: posição GPS do celular, para que o SOS chegue a quem está perto de verdade. Com o aplicativo aberto, ao abrir o app e a cada poucos minutos. No aplicativo Android, enquanto você estiver \"Disponível\", a cada 3 minutos também com a tela apagada ou usando outro app, sempre com uma notificação fixa visível. Também quando você envia um SOS ou cria um alerta. Com \"Disponível\" desligado, não coletamos localização com o aplicativo fechado. Outros entregadores nunca recebem sua posição exata fora de um SOS.",
+          "Áudio: gravação de voz, só quando você toca em gravar um alerta de proximidade. O áudio fica no alerta para os entregadores avisados ouvirem.",
           "Uso do aplicativo: ocorrências e alertas que você cria ou responde, avaliações, denúncias e notificações recebidas.",
           "Dispositivo: identificador do celular para notificações (token do Firebase Cloud Messaging).",
         ]} />
