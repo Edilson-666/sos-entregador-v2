@@ -11,7 +11,7 @@ import { Capacitor } from "@capacitor/core";
 // não voltaria para o app: o botão aparece só no site.
 const SHOW_GOOGLE_LOGIN = !Capacitor.isNativePlatform();
 
-const HERO_URL = `${import.meta.env.BASE_URL}images/login-hero.png`;
+const HERO_URL = `${import.meta.env.BASE_URL}images/motoboy-mapa.jpg`;
 
 export default function Login() {
   const [email, setEmail] = useState("");
@@ -48,11 +48,11 @@ export default function Login() {
   };
 
   return (
-    <div className="relative min-h-[100dvh] w-full overflow-hidden bg-background text-foreground flex flex-col" style={{ paddingTop: "env(safe-area-inset-top)", paddingBottom: "env(safe-area-inset-bottom)" }}>
+    <div className="relative isolate min-h-[100dvh] w-full overflow-hidden bg-background text-foreground flex flex-col" style={{ paddingTop: "env(safe-area-inset-top)", paddingBottom: "env(safe-area-inset-bottom)" }}>
       {/* Glow + ilustração (apenas no dark — conceito noturno) */}
       <div className="pointer-events-none absolute inset-0 -z-10">
         <div className="absolute inset-0 hidden dark:block">
-          <img src={HERO_URL} alt="" className="w-full h-full object-cover opacity-40" />
+          <img src={HERO_URL} alt="" className="w-full h-full object-cover object-[72%_center] opacity-50" />
           <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-black/70 to-black" />
           <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent" />
           <div className="absolute -top-24 left-1/2 -translate-x-1/2 w-[120%] h-72 bg-[radial-gradient(ellipse_at_center,rgba(255,45,45,0.32),transparent_60%)] blur-2xl" />

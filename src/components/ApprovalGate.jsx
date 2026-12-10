@@ -6,6 +6,8 @@ import { useAuth } from "@/lib/AuthContext";
 
 // Tela que quem ainda não foi aprovado pode abrir: enviar documentos.
 // (Termos e Política de Privacidade são públicas e ficam fora deste filtro.)
+const BG_URL = `${import.meta.env.BASE_URL}images/home-bg.jpg`;
+
 const ALLOWED_WHILE_PENDING = ["/verificacao"];
 
 const isApproved = (u) =>
@@ -72,9 +74,14 @@ export default function ApprovalGate() {
 
   return (
     <div
-      className="min-h-[100dvh] flex flex-col items-center justify-center px-6 text-center bg-background"
+      className="relative min-h-[100dvh] flex flex-col items-center justify-center px-6 text-center bg-background overflow-hidden"
       style={{ paddingTop: "env(safe-area-inset-top)", paddingBottom: "env(safe-area-inset-bottom)" }}
     >
+      <div className="pointer-events-none absolute inset-0 hidden dark:block">
+        <img src={BG_URL} alt="" className="w-full h-full object-cover opacity-35" />
+        <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/70 to-black/90" />
+      </div>
+      <div className="relative flex flex-col items-center w-full">
       <div className="w-14 h-14 rounded-2xl bg-red-600 flex items-center justify-center text-white font-black mb-8">SOS</div>
       {icon}
       <h1 className="text-2xl font-bold mt-4">{title}</h1>
@@ -102,6 +109,7 @@ export default function ApprovalGate() {
         >
           <LogOut className="w-4 h-4" /> Sair da conta
         </button>
+      </div>
       </div>
     </div>
   );
