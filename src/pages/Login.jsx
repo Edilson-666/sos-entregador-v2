@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { translateAuthError } from "@/lib/authErrors";
 import { Link } from "react-router-dom";
 import { api } from "@/api/client";
 import { appUrl } from "@/lib/basePath";
@@ -37,7 +38,7 @@ export default function Login() {
       }
       window.location.href = appUrl(returnTo);
     } catch (err) {
-      setError(err.message || "E-mail ou senha inválidos");
+      setError(translateAuthError(err, "E-mail ou senha inválidos."));
     } finally {
       setLoading(false);
     }

@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { translateAuthError } from "@/lib/authErrors";
 import { isValidCpf, ageFromBirthDate } from "@/lib/validation";
 import { Link } from "react-router-dom";
 import { api } from "@/api/client";
@@ -126,7 +127,7 @@ export default function Register() {
       // Se a confirmação de e-mail estiver ligada no Supabase, pede o código.
       setShowOtp(true);
     } catch (err) {
-      setError(err.message || "Falha no cadastro");
+      setError(translateAuthError(err, "Falha no cadastro."));
     } finally {
       setLoading(false);
     }
@@ -143,7 +144,7 @@ export default function Register() {
       await saveProfile();
       window.location.href = appUrl("/verificacao");
     } catch (err) {
-      setError(err.message || "Código inválido");
+      setError(translateAuthError(err, "Código inválido."));
     } finally {
       setLoading(false);
     }
@@ -155,7 +156,7 @@ export default function Register() {
       await api.auth.resendOtp(email);
       toast({ title: "Código enviado", description: "Verifique seu e-mail." });
     } catch (err) {
-      setError(err.message || "Erro ao reenviar");
+      setError(translateAuthError(err, "Erro ao reenviar."));
     }
   };
 
