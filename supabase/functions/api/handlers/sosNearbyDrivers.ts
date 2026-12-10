@@ -1,5 +1,6 @@
 // @ts-nocheck — código portado do app original (JavaScript sem tipos).
 import { createClientFromRequest } from '../../_shared/client.ts';
+import { isApproved, notApprovedResponse } from '../../_shared/approval.ts';
 
 function haversineKm(lat1, lon1, lat2, lon2) {
   const R = 6371;
@@ -15,6 +16,7 @@ export default async function(req) {
     const app = createClientFromRequest(req);
     const user = await app.auth.me();
     if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
+    if (!isApproved(user)) return notApprovedResponse();
     let body = {};
     try { body = await req.json(); } catch (_) {}
     const lat = Number(body.lat);

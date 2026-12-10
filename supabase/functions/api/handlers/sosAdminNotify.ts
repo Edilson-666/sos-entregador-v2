@@ -1,5 +1,6 @@
 // @ts-nocheck — código portado do app original (JavaScript sem tipos).
 import { createClientFromRequest } from '../../_shared/client.ts';
+import { isApproved, notApprovedResponse } from '../../_shared/approval.ts';
 import { sendAdminEmail } from '../../_shared/adminEmail.ts';
 
 // Envia e-mail ao Administrador Principal quando um SOS é acionado.
@@ -10,6 +11,7 @@ export default async function(req) {
     const app = createClientFromRequest(req);
     const user = await app.auth.me();
     if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
+    if (!isApproved(user)) return notApprovedResponse();
     const body = await req.json();
     const { emergency_id } = body || {};
     if (!emergency_id) return Response.json({ error: 'emergency_id obrigatório' }, { status: 400 });

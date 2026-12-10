@@ -1,5 +1,6 @@
 // Ponto de entrada único das funções de servidor do SOS Entregador.
 // O site chama: POST /functions/v1/api  { "fn": "<nome>", "payload": { ... } }
+import accountDelete from './handlers/accountDelete.ts';
 import adminAlertRemove from './handlers/adminAlertRemove.ts';
 import adminAlertsList from './handlers/adminAlertsList.ts';
 import adminGetUserDetail from './handlers/adminGetUserDetail.ts';
@@ -27,6 +28,7 @@ import verificationReview from './handlers/verificationReview.ts';
 import verificationSubmit from './handlers/verificationSubmit.ts';
 
 const HANDLERS: Record<string, (req: Request) => Promise<Response>> = {
+  accountDelete,
   adminAlertRemove,
   adminAlertsList,
   adminGetUserDetail,
