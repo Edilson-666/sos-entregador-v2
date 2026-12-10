@@ -39,6 +39,12 @@ jobs:
           npm run build
           # Faz as rotas do app (ex.: /perfil) funcionarem ao abrir o link direto.
           cp dist/index.html dist/404.html
+          # Páginas públicas com cópia própria: abrem com status 200 (e não 404),
+          # o que a Google Play exige no link da Política de Privacidade.
+          for rota in privacidade termos; do
+            mkdir -p "dist/$rota"
+            cp dist/index.html "dist/$rota/index.html"
+          done
 
       - uses: actions/upload-pages-artifact@v3
         with:

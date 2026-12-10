@@ -42,6 +42,7 @@ import EditProfile from './pages/EditProfile';
 import NotificationPermission from './pages/NotificationPermission';
 import { nativePushSupported, registerNativePush } from '@/lib/nativePush';
 import ApprovalGate from '@/components/ApprovalGate';
+import PublicPage from '@/components/PublicPage';
 
 const AuthenticatedApp = () => {
   const { isLoadingAuth, isLoadingPublicSettings, authError, navigateToLogin } = useAuth();
@@ -73,6 +74,11 @@ const AuthenticatedApp = () => {
       <Route path="/register" element={<Register />} />
       <Route path="/forgot-password" element={<ForgotPassword />} />
       <Route path="/reset-password" element={<ResetPassword />} />
+      {/* Abrem sem login: o link da Política de Privacidade vai na ficha da Google Play. */}
+      <Route element={<PublicPage />}>
+        <Route path="/privacidade" element={<Privacy />} />
+        <Route path="/termos" element={<Terms />} />
+      </Route>
       <Route element={<ProtectedRoute unauthenticatedElement={<Navigate to="/login" replace />} />}>
         <Route element={<ApprovalGate />}>
         <Route element={<AppLayout />}>
@@ -95,8 +101,6 @@ const AuthenticatedApp = () => {
           <Route path="/denunciar" element={<ReportPage />} />
           <Route path="/notificacoes" element={<Notifications />} />
           <Route path="/config" element={<SettingsPage />} />
-          <Route path="/privacidade" element={<Privacy />} />
-          <Route path="/termos" element={<Terms />} />
           <Route path="/avaliar/:id" element={<RatingPage />} />
           <Route path="/perfil/editar" element={<EditProfile />} />
           <Route path="/notificacoes-permissao" element={<NotificationPermission />} />
