@@ -95,6 +95,22 @@ async function sendNativeFcm(app, device, payload, urgency) {
     if (value !== undefined && value !== null) data[key] = String(value);
   }
 
+  // Modo alarme (SOS): mensagem só de dados, com prioridade alta. Quem monta a
+  // notificação é o próprio app Android (SosMessagingService), que toca como
+  // despertador e abre a tela com ACEITAR / RECUSAR, mesmo com o app fechado.
+  if (data.modo === "alarm") {
+    data.title = String(payload?.title || "🚨 SOS — Motoboy precisando de ajuda");
+    data.body = String(payload?.body || "Um entregador perto de você precisa de ajuda.");
+    const alarmMessage = {
+      message: {
+        token: device.endpoint,
+        data,
+        android: { priority: "HIGH", ttl: "120s" },
+      },
+    };
+    return await postFcm(config, accessToken, alarmMessage);
+  }
+
   const channelId = data.channel || "sos_emergency";
   const soundEnabled = data.sound !== "false";
   const vibrationEnabled = data.vibration !== "false";
@@ -118,6 +134,10 @@ async function sendNativeFcm(app, device, payload, urgency) {
     },
   };
 
+  return await postFcm(config, accessToken, message);
+}
+
+async function postFcm(config, accessToken, message) {
   const response = await fetch(
     `https://fcm.googleapis.com/v1/projects/${encodeURIComponent(config.projectId)}/messages:send`,
     {

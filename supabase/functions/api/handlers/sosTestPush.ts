@@ -65,11 +65,15 @@ export default async function(req) {
         { action: 'aceitar_teste', title: 'TESTAR ACEITAR AJUDA' },
         { action: 'fechar', title: 'FECHAR' },
       ],
-      data: { url: '/config', tipo: 'test' },
+      // Com som ligado, testa o alarme de SOS (toca como despertador, com
+      // ACEITAR / RECUSAR); sem som, manda uma notificação comum silenciosa.
+      data: usarSom
+        ? { url: '/config', tipo: 'test', modo: 'alarm' }
+        : { url: '/config', tipo: 'test', sound: 'false', vibration: usarVib ? 'true' : 'false', channel: 'sos_emergency_silent' },
       sound: usarSom,
     };
 
-    const results = await sendPush(app, { recipientIds, payload, pushType: 'admin_test' });
+    const results = await sendPush(app, { recipientIds, payload, pushType: 'admin_test', urgency: 'high' });
     const anyOk = results.some((r) => r.ok);
     return Response.json({ ok: anyOk, recipients: recipientIds.length, raio: raioInfo, results });
   } catch (error) {
