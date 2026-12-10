@@ -1,0 +1,54 @@
+# SOS Entregador: notas do projeto
+
+App **gratuito** de segurança para motoboys/entregadores: um aperta **SOS** e os entregadores próximos recebem um **alarme** no celular.
+Dono: Edilson (trabalha pelo celular Android, não é programador; responder em **português simples**, passo a passo).
+
+## Stack
+- **Frontend:** React + Vite + Tailwind (shadcn/ui) em `src/`. Rotas em `src/App.jsx`.
+- **Backend:** Supabase (projeto em São Paulo, plano grátis).
+  - Banco/RLS: `supabase/migrations/`.
+  - Edge Function única `api`: `supabase/functions/api/`. Cada ação é um arquivo em `handlers/`, despachado por `fn` em `index.ts`.
+  - Código compartilhado: `supabase/functions/_shared/` (ex.: `pushSend.ts`, envio FCM HTTP v1).
+- **App Android:** Capacitor 8, appId **`com.sosentregador.app`**. A pasta `android/` é versionada.
+  - Alarme nativo em `android/app/src/main/java/com/sosentregador/app/`: `SosMessagingService`, `SosAlarm`, `SosAlarmActivity`, `SosActionReceiver` e `MainActivity`.
+  - Push que chega com `data.modo == "alarm"` (data-only, prioridade HIGH) toca como alarme, mesmo no silencioso, com a tela ACEITAR/RECUSAR.
+- **Push:** Firebase projeto `sos-e5e9d`. As credenciais da service account ficam na tabela `public.app_setting` (`fcm_project_id`, `fcm_client_email`, `fcm_private_key`), nunca no código.
+- **Site:** GitHub Pages em https://edilson-666.github.io/sos-entregador-v2/. Página pública de privacidade em `/privacidade` e termos em `/termos`.
+
+## Fluxo de conta
+- Cadastro **sem confirmação de e-mail** (`enable_confirmations = false`). A senha é criada uma vez e o app fica logado.
+- O usuário fica numa **tela de espera** (`src/components/ApprovalGate.jsx`) até o admin aprovar (`status_verificacao = verificado`). `admin` e `lider_estadual` passam direto.
+- Só o admin muda `role` e `status_verificacao` (trigger `protect_user_fields`).
+- Admin: `edilsonmbumba@gmail.com`.
+
+## GitHub Actions (`.github/workflows/`)
+- `android-apk.yml`: roda a cada push no main. Gera o APK de teste (artifact `sos-entregador-debug-apk`) e, se houver o secret `ANDROID_KEYSTORE_BASE64`, o AAB assinado da Play Store (`sos-entregador-play-store`). `versionCode` = número da execução.
+- `deploy-site.yml`: publica o site no Pages (Source = GitHub Actions).
+- `deploy-supabase.yml`: aplica as migrations e publica a função `api`. Usa CLI fixa na 3.5.0.
+- `criar-chave-android.yml`: gera a chave de upload. Já foi usado; **não rodar de novo** (a chave está nos secrets).
+- Variáveis: `VITE_SUPABASE_URL` (sem `/rest/v1/`) e `VITE_SUPABASE_ANON_KEY`. Secrets: Supabase (token, senha do banco, project ref) e keystore (4 secrets).
+
+## Imagens
+`public/images/`: `home-bg.jpg` (cidade vermelha), `motoboy-mapa.jpg` (foto do motoboy) e `comunidade.jpg`.
+Use sempre `${import.meta.env.BASE_URL}images/...`, que funciona no site e no app.
+
+## Regras importantes
+- **Nunca** pedir para o usuário colar senhas, tokens, chaves ou JSON de credenciais no chat. Segredos vão direto em GitHub Secrets ou no SQL do Supabase.
+- **Nunca** usar a chave `service_role` no app.
+- Dados pessoais de usuários (CPF, telefone, e-mail) são privados.
+- Abrir PR só quando o usuário pedir. Trabalhar em branches `claude/...`.
+- Depois de cada merge, conferir as Actions e passar ao usuário o link do APK **da execução certa**.
+- Erro `429 Too Many Requests` no build Android é do Maven, não do código: basta rodar de novo.
+
+## Pendências
+- Botão **"Excluir minha conta"**: chama `accountDelete`, que ainda não existe no servidor. A Google exige que funcione.
+- A aprovação só é checada no app. O servidor (RLS) ainda não bloqueia usuário não aprovado.
+- Recuperar senha por e-mail não funciona (falta configurar SMTP, ex.: Resend).
+- Confirmar no celular que a tela cheia do alarme abre (permissão do Android 14+).
+- Play Console: URL de privacidade, segurança dos dados, conta de teste para revisores, declaração de tela cheia, 12 testadores por 14 dias.
+
+## Comandos
+- `npm run dev`: site local.
+- `npm run build`: build web.
+- `npm run lint`: lint.
+- `npm run cap:sync`: build web e cópia para o Android.
