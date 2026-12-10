@@ -29,6 +29,7 @@ Dono: Edilson (trabalha pelo celular Android, não é programador; responder em 
 - Conta aprovada já fica "Disponível" (`verificationReview`). Alerta de proximidade: 1 a cada 10 min.
 - Cadastro: CPF validado e maior de 18 anos (`src/lib/validation.js`). Arquivos: máx. 10 MB; `uploads` só imagem/áudio, `documentos` só imagem.
 - **Modo Disponível** (Android): com "Disponível" ligado, `SosLocationService` (serviço em primeiro plano, tipo `location`, notificação fixa) manda a posição a cada ~3 min para `locationUpdate`, usando um código por celular (`location_token`, só o hash no banco; `locationTokenCreate`/`locationTokenRevoke`). O servidor responde `{stop:true}` se a pessoa não estiver disponível/aprovada. App: `src/lib/availabilityMode.js` + `AvailabilityModeManager` (mostra a explicação exigida pela Google antes de ligar). Sem `ACCESS_BACKGROUND_LOCATION`.
+- Recuperar senha: e-mail enviado pelo SMTP do Gmail `sos.entregador.brasil@gmail.com` (configurado no painel do Supabase). O link sempre abre no site (`/reset-password`), também quando pedido pelo app.
 - Admin (login): `edilsonmbumba@gmail.com`. E-mail público de contato (Privacidade, loja, envio de e-mails): `sos.entregador.brasil@gmail.com`.
 
 ## GitHub Actions (`.github/workflows/`)
@@ -51,7 +52,6 @@ Use sempre `${import.meta.env.BASE_URL}images/...`, que funciona no site e no ap
 - Erro `429 Too Many Requests` no build Android é do Maven, não do código: basta rodar de novo.
 
 ## Pendências
-- Recuperar senha por e-mail não funciona (falta configurar SMTP, ex.: Resend).
 - Confirmar no celular que a tela cheia do alarme abre (permissão do Android 14+).
 - Play Console: URL de privacidade, segurança dos dados, conta de teste para revisores, declaração de tela cheia, 12 testadores por 14 dias.
 
