@@ -123,6 +123,11 @@ const auth = {
   },
 
   async logout(redirectUrl) {
+    // Desliga o "modo Disponível" deste celular antes de sair da conta.
+    try {
+      const { stopAvailabilityMode } = await import("@/lib/availabilityMode");
+      await stopAvailabilityMode();
+    } catch { /* segue saindo */ }
     await supabase.auth.signOut().catch(() => {});
     if (redirectUrl !== undefined) window.location.href = appUrl("/login");
   },

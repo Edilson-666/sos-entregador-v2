@@ -11,6 +11,9 @@ import benefitMetrics from './handlers/benefitMetrics.ts';
 import benefitPublish from './handlers/benefitPublish.ts';
 import benefitTrack from './handlers/benefitTrack.ts';
 import inviteMessageGet from './handlers/inviteMessageGet.ts';
+import locationTokenCreate from './handlers/locationTokenCreate.ts';
+import locationTokenRevoke from './handlers/locationTokenRevoke.ts';
+import locationUpdate from './handlers/locationUpdate.ts';
 import proximityAlertCreate from './handlers/proximityAlertCreate.ts';
 import proximityAlertDetail from './handlers/proximityAlertDetail.ts';
 import proximityAlertEnd from './handlers/proximityAlertEnd.ts';
@@ -40,6 +43,9 @@ const HANDLERS: Record<string, (req: Request) => Promise<Response>> = {
   benefitPublish,
   benefitTrack,
   inviteMessageGet,
+  locationTokenCreate,
+  locationTokenRevoke,
+  locationUpdate,
   proximityAlertCreate,
   proximityAlertDetail,
   proximityAlertEnd,

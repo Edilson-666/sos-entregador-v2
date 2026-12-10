@@ -7,6 +7,7 @@ import SosAlarmOverlay from "@/components/SosAlarmOverlay";
 import AlertAlarmOverlay from "@/components/AlertAlarmOverlay";
 import { cn } from "@/lib/utils";
 import { useLocationSync } from "@/hooks/useLocationSync";
+import AvailabilityModeManager from "@/components/AvailabilityModeManager";
 
 const navItems = [
   { to: "/", label: "Início", icon: Home },
@@ -117,6 +118,7 @@ export default function AppLayout() {
 
   return (
     <div className="min-h-screen flex flex-col">
+      <AvailabilityModeManager user={user} />
       <header className="sticky top-0 z-30 bg-background/80 backdrop-blur-md border-b border-border" style={{ paddingTop: "env(safe-area-inset-top)" }}>
         <div className="max-w-2xl mx-auto px-4 h-14 flex items-center justify-between">
           {isMainTab ? (

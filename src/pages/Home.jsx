@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { api } from "@/api/client";
 import { useGeolocation } from "@/hooks/useGeolocation";
 import { countByDistance, SOS_RADIUS_KM } from "@/lib/geo";
+import { announceAvailability } from "@/lib/availabilityMode";
 import SosFlow from "@/components/SosFlow";
 import AlertCard from "@/components/AlertCard";
 import { Link } from "react-router-dom";
@@ -49,6 +50,8 @@ export default function Home() {
     const next = !user.disponibilidade;
     setUser({ ...user, disponibilidade: next });
     await api.entities.User.update(user.id, { disponibilidade: next });
+    // Liga ou desliga o "modo Disponível" (localização em dia no Android).
+    announceAvailability(next);
   };
 
   const buckets = countByDistance(nearby);
