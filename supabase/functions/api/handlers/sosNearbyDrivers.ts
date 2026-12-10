@@ -1,5 +1,6 @@
 // @ts-nocheck — código portado do app original (JavaScript sem tipos).
 import { createClientFromRequest } from '../../_shared/client.ts';
+import { SOS_RADIUS_KM } from '../../_shared/sosRadius.ts';
 import { isApproved, notApprovedResponse } from '../../_shared/approval.ts';
 
 function haversineKm(lat1, lon1, lat2, lon2) {
@@ -21,7 +22,8 @@ export default async function(req) {
     try { body = await req.json(); } catch (_) {}
     const lat = Number(body.lat);
     const lng = Number(body.lng);
-    const radius = Number(body.radius) || 15;
+    // Nunca procura além do alcance do SOS (também protege a localização de todos).
+    const radius = Math.min(Number(body.radius) || SOS_RADIUS_KM, SOS_RADIUS_KM);
     const sosEligible = body.sos_eligible === true;
     if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
       return Response.json({ error: 'Coordenadas inválidas' }, { status: 400 });

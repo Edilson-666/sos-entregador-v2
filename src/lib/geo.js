@@ -16,15 +16,18 @@ export function formatDistance(km) {
   return `${km.toFixed(1).replace(".", ",")} km`;
 }
 
-// Agrupa usuários por faixas de distância
+// Alcance do SOS: só entregadores até esta distância recebem o alarme.
+// Se mudar, mude também SOS_RADIUS_KM no servidor (_shared/sosRadius.ts).
+export const SOS_RADIUS_KM = 2;
+
+// Conta usuários perto: até 1 km e até o alcance do SOS (os dois incluem os mais perto).
 export function countByDistance(users, originLat, originLng) {
-  const buckets = { ate1: 0, ate5: 0, ate15: 0 };
+  const buckets = { ate1: 0, alcance: 0 };
   users.forEach((u) => {
     if (u.latitude == null || u.longitude == null) return;
     const d = haversineKm(originLat, originLng, u.latitude, u.longitude);
     if (d <= 1) buckets.ate1++;
-    else if (d <= 5) buckets.ate5++;
-    else if (d <= 15) buckets.ate15++;
+    if (d <= SOS_RADIUS_KM) buckets.alcance++;
   });
   return buckets;
 }

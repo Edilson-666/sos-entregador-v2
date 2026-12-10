@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { api } from "@/api/client";
-import { EMERGENCY_CATEGORIES } from "@/lib/geo";
+import { EMERGENCY_CATEGORIES, SOS_RADIUS_KM } from "@/lib/geo";
 import { Loader2, X, AlertTriangle } from "lucide-react";
 
 export default function SosFlow({ user, coords, onClose }) {
@@ -33,12 +33,12 @@ export default function SosFlow({ user, coords, onClose }) {
       return;
     }
 
-    // 2. Buscar entregadores verificados, disponíveis, com alertas ativos, dentro de 15 km
+    // 2. Buscar entregadores verificados, disponíveis, com alertas ativos, dentro do alcance do SOS (SOS_RADIUS_KM)
     // (busca feita no backend — a listagem de usuários não é permitida no app)
     let nearby = [];
     if (lat != null && lng != null) {
       try {
-        const r = await api.functions.invoke("sosNearbyDrivers", { lat, lng, radius: 15, sos_eligible: true });
+        const r = await api.functions.invoke("sosNearbyDrivers", { lat, lng, radius: SOS_RADIUS_KM, sos_eligible: true });
         nearby = r?.data?.nearby || [];
       } catch (e) {
         console.error("[SOS] Falha ao buscar entregadores próximos:", e);

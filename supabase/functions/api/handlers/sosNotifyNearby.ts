@@ -2,10 +2,11 @@
 import { createClientFromRequest } from '../../_shared/client.ts';
 import { isApproved, notApprovedResponse } from '../../_shared/approval.ts';
 import { sendPush } from '../../_shared/pushSend.ts';
+import { SOS_RADIUS_KM, SOS_RADIUS_TOLERANCE_KM } from '../../_shared/sosRadius.ts';
 
 const GEO_TIMEOUT_MS = 2500;
-// Raio máximo para o alarme (o app procura em 15 km; folga para o GPS).
-const MAX_KM = 20;
+// Raio máximo para o alarme: alcance do SOS + folga para o GPS.
+const MAX_KM = SOS_RADIUS_KM + SOS_RADIUS_TOLERANCE_KM;
 
 function haversineKm(lat1, lon1, lat2, lon2) {
   const R = 6371;

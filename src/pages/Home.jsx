@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { api } from "@/api/client";
 import { useGeolocation } from "@/hooks/useGeolocation";
-import { countByDistance } from "@/lib/geo";
+import { countByDistance, SOS_RADIUS_KM } from "@/lib/geo";
 import SosFlow from "@/components/SosFlow";
 import AlertCard from "@/components/AlertCard";
 import { Link } from "react-router-dom";
@@ -32,7 +32,7 @@ export default function Home() {
     setUser(me);
     if (coords) {
       try {
-        const res = await api.functions.invoke("sosNearbyDrivers", { lat: coords.latitude, lng: coords.longitude, radius: 15 });
+        const res = await api.functions.invoke("sosNearbyDrivers", { lat: coords.latitude, lng: coords.longitude, radius: SOS_RADIUS_KM });
         setNearby(res.data?.nearby || []);
       } catch (_) {
         setNearby([]);
@@ -64,7 +64,7 @@ export default function Home() {
     await api.entities.User.update(user.id, { disponibilidade: next });
   };
 
-  const buckets = coords ? countByDistance(nearby, coords.latitude, coords.longitude) : { ate1: 0, ate5: 0, ate15: 0 };
+  const buckets = coords ? countByDistance(nearby, coords.latitude, coords.longitude) : { ate1: 0, alcance: 0 };
   const canUseSOS = user?.status_verificacao === "verificado";
 
   if (!user) return (
@@ -197,20 +197,17 @@ export default function Home() {
             <Users className="w-4 h-4 text-red-500" />
             <span className="font-medium text-sm text-white/90">Entregadores próximos</span>
           </div>
-          <div className="grid grid-cols-3 gap-2 text-center">
+          <div className="grid grid-cols-2 gap-2 text-center">
             <div className="rounded-xl bg-red-500/10 border border-red-500/20 p-3">
               <p className="text-2xl font-black text-red-400">{buckets.ate1}</p>
               <p className="text-xs text-white/60 mt-0.5">Até 1 km</p>
             </div>
-            <div className="rounded-xl bg-orange-500/10 border border-orange-500/20 p-3">
-              <p className="text-2xl font-black text-orange-400">{buckets.ate5}</p>
-              <p className="text-xs text-white/60 mt-0.5">Até 5 km</p>
-            </div>
             <div className="rounded-xl bg-green-500/10 border border-green-500/20 p-3">
-              <p className="text-2xl font-black text-green-400">{buckets.ate15}</p>
-              <p className="text-xs text-white/60 mt-0.5">Até 15 km</p>
+              <p className="text-2xl font-black text-green-400">{buckets.alcance}</p>
+              <p className="text-xs text-white/60 mt-0.5">Até {SOS_RADIUS_KM} km</p>
             </div>
           </div>
+          <p className="text-[11px] text-white/50 mt-2 text-center">Seu SOS chega a quem está até {SOS_RADIUS_KM} km de você.</p>
         </div>
 
         {/* Emergências oficiais */}
