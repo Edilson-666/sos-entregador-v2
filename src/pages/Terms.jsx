@@ -20,8 +20,8 @@ export default function Terms() {
         O botão SOS deve ser acionado somente em situações reais de emergência. O acionamento falso ou abusivo pode resultar em suspensão ou bloqueio da conta. Acionamentos legítimos repetidos não são punidos.
       </Section>
 
-      <Section title="4. Assinatura">
-        O uso pleno dos recursos requer assinatura anual de R$ 50,00. O período de teste pode ser configurado pelo administrador. Assinaturas vencidas limitam o acesso aos recursos.
+      <Section title="4. Gratuidade">
+        O SOS Entregador é gratuito. Não cobramos pelo cadastro, pelo uso do botão SOS nem pelos demais recursos do aplicativo.
       </Section>
 
       <Section title="5. Conduta">

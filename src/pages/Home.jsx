@@ -108,7 +108,7 @@ export default function Home() {
           </div>
         </div>
 
-        {/* Aviso de verificação/assinatura */}
+        {/* Aviso de verificação */}
         {!canUseSOS && (
           <Link to="/verificacao" className="block rounded-2xl bg-yellow-500/10 border border-yellow-500/30 backdrop-blur-md p-4 text-sm active:scale-[0.99] transition">
             <div className="flex items-start gap-2">
